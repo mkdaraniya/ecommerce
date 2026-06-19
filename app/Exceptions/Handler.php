@@ -2,29 +2,149 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 class Handler extends ExceptionHandler
 {
-    /**
-     * The list of the inputs that are never flashed to the session on validation exceptions.
-     *
-     * @var array<int, string>
-     */
     protected $dontFlash = [
         'current_password',
         'password',
         'password_confirmation',
     ];
 
-    /**
-     * Register the exception handling callbacks for the application.
-     */
     public function register(): void
     {
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    public function render($request, Throwable $e)
+    {
+        if ($request->expectsJson() || $request->is('api/*')) {
+            return $this->renderJsonException($request, $e);
+        }
+
+        if ($e instanceof InsufficientStockException) {
+            return $e->render();
+        }
+
+        if ($e instanceof InvalidCouponException) {
+            return $e->render();
+        }
+
+        if ($e instanceof PaymentFailedException) {
+            return $e->render();
+        }
+
+        if ($e instanceof VendorNotApprovedException) {
+            return $e->render();
+        }
+
+        if ($e instanceof InsufficientBalanceException) {
+            return $e->render();
+        }
+
+        if ($e instanceof InvalidOrderStatusException) {
+            return $e->render();
+        }
+
+        if ($e instanceof NotFoundHttpException) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Resource not found',
+                ], 404);
+            }
+            return response()->view('errors.404', [], 404);
+        }
+
+        if ($e instanceof ThrottleRequestsException) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Too many requests. Please try again later.',
+                ], 429);
+            }
+        }
+
+        if ($e instanceof ValidationException) {
+            return parent::render($request, $e);
+        }
+
+        if ($e instanceof AuthenticationException) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Unauthenticated',
+                ], 401);
+            }
+        }
+
+        if (config('app.debug')) {
+            return parent::render($request, $e);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An unexpected error occurred',
+                'error' => $e->getMessage(),
+            ], 500);
+        }
+
+        return response()->view('errors.500', [
+            'message' => 'An unexpected error occurred. Please try again later.',
+        ], 500);
+    }
+
+    protected function renderJsonException($request, Throwable $e)
+    {
+        if ($e instanceof ValidationException) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validation failed',
+                'errors' => $e->errors(),
+            ], 422);
+        }
+
+        if ($e instanceof AuthenticationException) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Unauthenticated',
+            ], 401);
+        }
+
+        if ($e instanceof NotFoundHttpException) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Resource not found',
+            ], 404);
+        }
+
+        if ($e instanceof ThrottleRequestsException) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Too many requests. Please try again later.',
+            ], 429);
+        }
+
+        $statusCode = method_exists($e, 'getStatusCode') ? $e->getStatusCode() : 500;
+
+        return response()->json([
+            'success' => false,
+            'message' => $e->getMessage() ?: 'An unexpected error occurred',
+            'error' => config('app.debug') ? [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ] : null,
+        ], $statusCode);
     }
 }

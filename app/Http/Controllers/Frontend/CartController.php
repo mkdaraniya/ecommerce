@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Http\Controllers\Frontend;
+
+use App\Http\Controllers\Controller;
+use App\Models\Cart;
+use App\Models\CartItem;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Services\Cart\CartService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class CartController extends Controller
+{
+    protected CartService $cartService;
+
+    public function __construct(CartService $cartService)
+    {
+        $this->cartService = $cartService;
+    }
+
+    public function index()
+    {
+        $cart = $this->cartService->getCart();
+        return view('pages.cart', compact('cart'));
+    }
+
+    public function add(Request $request)
+    {
+        $request->validate([
+            'product_id' => 'required|exists:products,id',
+            'variant_id' => 'nullable|exists:product_variants,id',
+            'quantity' => 'required|integer|min:1|max:100',
+        ]);
+
+        $product = Product::active()->visible()->findOrFail($request->product_id);
+
+        if ($product->max_order_qty && $request->quantity > $product->max_order_qty) {
+            return back()->withErrors(['quantity' => "Maximum order quantity is {$product->max_order_qty}"]);
+        }
+
+        $cart = $this->cartService->getOrCreateCart();
+        $variant = $request->variant_id ? ProductVariant::find($request->variant_id) : null;
+
+        $existingItem = $cart->items()->where('product_id', $product->id)
+            ->where('variant_id', $request->variant_id)
+            ->first();
+
+        if ($existingItem) {
+            $existingItem->increment('quantity', $request->quantity);
+            $existingItem->update([
+                'subtotal' => $existingItem->quantity * $existingItem->unit_price,
+                'total' => $existingItem->subtotal + $existingItem->tax,
+            ]);
+        } else {
+            $unitPrice = $variant ? $variant->price : $product->price;
+            $tax = 0;
+            if (config('marketplace.tax.enabled') && $product->is_taxable) {
+                $taxRate = config('marketplace.tax.default_rate');
+                $tax = ($unitPrice * $request->quantity * $taxRate) / 100;
+            }
+
+            CartItem::create([
+                'cart_id' => $cart->id,
+                'product_id' => $product->id,
+                'variant_id' => $request->variant_id,
+                'vendor_id' => $product->vendor_id,
+                'quantity' => $request->quantity,
+                'unit_price' => $unitPrice,
+                'subtotal' => $unitPrice * $request->quantity,
+                'tax' => $tax,
+                'total' => ($unitPrice * $request->quantity) + $tax,
+            ]);
+        }
+
+        $this->cartService->recalculate($cart);
+
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Item added to cart',
+                'cart_count' => $cart->items->sum('quantity'),
+                'cart_total' => $cart->total,
+            ]);
+        }
+
+        return redirect()->route('cart.index')->with('success', 'Item added to cart');
+    }
+
+    public function update(Request $request, $id)
+    {
+        $request->validate(['quantity' => 'required|integer|min:1|max:100']);
+
+        $item = CartItem::findOrFail($id);
+        $item->update(['quantity' => $request->quantity]);
+        $this->cartService->recalculate($item->cart);
+
+        return redirect()->route('cart.index')->with('success', 'Cart updated');
+    }
+
+    public function remove($id)
+    {
+        $item = CartItem::findOrFail($id);
+        $cart = $item->cart;
+        $item->delete();
+        $this->cartService->recalculate($cart);
+
+        return redirect()->route('cart.index')->with('success', 'Item removed from cart');
+    }
+
+    public function applyCoupon(Request $request)
+    {
+        $request->validate(['code' => 'required|string']);
+
+        try {
+            $cart = $this->cartService->getCart();
+            $this->cartService->applyCoupon($cart, $request->code);
+            return redirect()->route('cart.index')->with('success', 'Coupon applied successfully');
+        } catch (\Exception $e) {
+            return back()->withErrors(['coupon' => $e->getMessage()]);
+        }
+    }
+
+    public function removeCoupon()
+    {
+        $cart = $this->cartService->getCart();
+        $this->cartService->removeCoupon($cart);
+
+        return redirect()->route('cart.index')->with('success', 'Coupon removed');
+    }
+}
