@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 
 trait DataTableTrait
 {
-    protected function getDataTableData($query, Request $request, array $columns, $searchFields = null)
+    protected function getDataTableData($query, Request $request, array $columns, $searchFields = null, callable $transform = null)
     {
         $draw = $request->get('draw', 1);
         $start = $request->get('start', 0);
@@ -42,6 +42,10 @@ trait DataTableTrait
         }
 
         $data = $query->get();
+
+        if ($transform) {
+            $data = $data->map($transform);
+        }
 
         return response()->json([
             'draw' => (int) $draw,

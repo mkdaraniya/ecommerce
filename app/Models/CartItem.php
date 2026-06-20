@@ -17,17 +17,31 @@ class CartItem extends Model
         'quantity',
         'unit_price',
         'subtotal',
-        'tax',
+        'tax_total',
+        'shipping_total',
         'total',
+        'attributes',
     ];
 
     protected $casts = [
         'quantity' => 'integer',
         'unit_price' => 'decimal:2',
         'subtotal' => 'decimal:2',
-        'tax' => 'decimal:2',
+        'tax_total' => 'decimal:2',
+        'shipping_total' => 'decimal:2',
         'total' => 'decimal:2',
+        'attributes' => 'json',
     ];
+
+    public function getTaxAttribute()
+    {
+        return $this->tax_total;
+    }
+
+    public function getPriceAttribute()
+    {
+        return $this->unit_price;
+    }
 
     public function cart()
     {

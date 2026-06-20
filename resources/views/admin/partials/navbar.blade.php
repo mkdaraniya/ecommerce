@@ -15,7 +15,7 @@
         <li class="nav-item dropdown">
             <a class="nav-link position-relative" href="#" id="notifDropdown" role="button" data-bs-toggle="dropdown">
                 <i class="bi bi-bell fs-5"></i>
-                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:10px;">
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill" style="font-size:10px;background:#dc3545;">
                     {{ $unreadNotifications ?? 3 }}
                 </span>
             </a>
@@ -58,7 +58,7 @@
 
         <li class="nav-item dropdown ms-2">
             <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width:32px;height:32px;font-size:14px;">
+                <div class="rounded-circle d-flex align-items-center justify-content-center me-2 text-white" style="width:32px;height:32px;font-size:14px;background:#0d9488;">
                     {{ substr(Auth::user()->name ?? 'A', 0, 1) }}
                 </div>
                 <span class="d-none d-md-inline">{{ Auth::user()->name ?? 'Admin' }}</span>

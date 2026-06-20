@@ -1,52 +1,91 @@
-@extends('layouts.admin')
+@php
+    $action = isset($role) ? route('admin.roles.update', $role->id) : route('admin.roles.store');
+    $method = isset($role) ? 'PUT' : 'POST';
+@endphp
+<form action="{{ $action }}" method="POST" class="ajax-form" data-table="roles-table">
+    @csrf
+    @method($method)
+    <input type="hidden" name="_method" value="{{ $method }}">
 
-@section('title', isset($role) ? 'Edit Role' : 'Create Role')
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">Role Name <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control" value="{{ $role->name ?? '' }}" required>
+        </div>
 
-@section('content')
-<div class="content-header">
-    <h4 class="fw-bold mb-0">{{ isset($role) ? 'Edit Role' : 'Create Role' }}</h4>
-    <small class="text-muted">{{ isset($role) ? 'Update role details' : 'Add a new role' }}</small>
-</div>
+        <div class="col-md-6">
+            <label class="form-label">Slug</label>
+            <input type="text" name="slug" class="form-control" value="{{ $role->slug ?? '' }}" readonly>
+            <small class="text-muted">Auto-generated from name</small>
+        </div>
 
-<div class="card card-dashboard">
-    <div class="card-body">
-        <form method="POST" action="{{ isset($role) ? route('admin.roles.update', $role->id) : route('admin.roles.store') }}">
-            @csrf
-            @if(isset($role))@method('PUT')@endif
+        <div class="col-12">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="2">{{ $role->description ?? '' }}</textarea>
+        </div>
+    </div>
 
-            <div class="row g-3">
-                <div class="col-md-6">
-                    <label class="form-label">Role Name <span class="text-danger">*</span></label>
-                    <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', $role->name ?? '') }}" required>
-                    @error('name')<span class="invalid-feedback">{{ $message }}</span>@enderror
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">Slug</label>
-                    <input type="text" name="slug" class="form-control" value="{{ old('slug', $role->slug ?? '') }}" placeholder="Auto-generated if empty">
-                </div>
-                <div class="col-12">
-                    <label class="fw-semibold mb-2">Permissions</label>
-                    <div class="row g-2">
-                        @foreach($permissions ?? [] as $permission)
-                            <div class="col-md-4">
-                                <div class="form-check">
-                                    <input type="checkbox" name="permissions[]" class="form-check-input" value="{{ $permission->id }}"
-                                        {{ isset($role) && $role->permissions->contains($permission->id) ? 'checked' : '' }}>
-                                    <label class="form-check-label small">{{ $permission->name }}</label>
+    <hr class="my-3">
+    <label class="fw-semibold mb-3">Permission Assignment</label>
+
+    @if(isset($permissions) && count($permissions) > 0)
+        @php $modules = $permissions->keys(); @endphp
+        @foreach($modules->chunk(ceil(count($modules) / 3)) as $moduleChunk)
+            <div class="row mb-3">
+                @foreach($moduleChunk as $module)
+                    <div class="col-md-4 mb-3">
+                        <div class="card h-100">
+                            <div class="card-header py-2 px-3 bg-light">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <strong class="small text-uppercase">{{ $module ?: 'General' }}</strong>
+                                    <div class="form-check form-switch mb-0">
+                                        <input type="checkbox" class="form-check-input module-toggle" data-module="{{ $module }}" id="toggle-{{ Str::slug($module) }}">
+                                        <label class="form-check-label small" for="toggle-{{ Str::slug($module) }}">All</label>
+                                    </div>
                                 </div>
                             </div>
-                        @endforeach
+                            <div class="card-body py-2 px-3">
+                                @foreach($permissions[$module] as $permission)
+                                    <div class="form-check mb-1">
+                                        <input type="checkbox" name="permissions[]" class="form-check-input permission-checkbox" value="{{ $permission->id }}" id="perm-{{ $permission->id }}"
+                                            data-module="{{ $module }}"
+                                            {{ isset($rolePermissions) && in_array($permission->id, $rolePermissions) ? 'checked' : '' }}>
+                                        <label class="form-check-label small" for="perm-{{ $permission->id }}">
+                                            {{ $permission->name }}
+                                        </label>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
-                </div>
+                @endforeach
             </div>
+        @endforeach
+    @else
+        <p class="text-muted">No permissions available. Create permissions first.</p>
+    @endif
 
-            <div class="mt-4 d-flex gap-2">
-                <button type="submit" class="btn btn-primary px-4">
-                    <i class="bi bi-save me-1"></i>{{ isset($role) ? 'Update Role' : 'Create Role' }}
-                </button>
-                <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary px-4">Cancel</a>
-            </div>
-        </form>
+    <div class="mt-4 text-end">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> {{ isset($role) ? 'Update' : 'Create' }} Role
+        </button>
     </div>
-</div>
-@endsection
+</form>
+
+<script>
+$(function () {
+    $('.module-toggle').on('change', function () {
+        var module = $(this).data('module');
+        var checked = $(this).is(':checked');
+        $('.permission-checkbox[data-module="' + module + '"]').prop('checked', checked);
+    });
+
+    $('.permission-checkbox').on('change', function () {
+        var module = $(this).data('module');
+        var $checkboxes = $('.permission-checkbox[data-module="' + module + '"]');
+        var allChecked = $checkboxes.length === $checkboxes.filter(':checked').length;
+        $('.module-toggle[data-module="' + module + '"]').prop('checked', allChecked);
+    });
+});
+</script>

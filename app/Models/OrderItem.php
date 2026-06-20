@@ -15,18 +15,20 @@ class OrderItem extends Model
         'product_id',
         'vendor_id',
         'variant_id',
-        'name',
-        'sku',
+        'vendor_name',
+        'product_name',
+        'product_sku',
+        'product_image',
+        'variant_attributes',
         'quantity',
         'unit_price',
         'subtotal',
-        'discount',
-        'tax',
+        'discount_amount',
+        'tax_total',
+        'tax_rate',
+        'shipping_total',
         'total',
-        'commission',
-        'commission_rate',
-        'status',
-        'is_shippable',
+        'is_digital',
         'download_url',
         'download_limit',
     ];
@@ -35,14 +37,29 @@ class OrderItem extends Model
         'quantity' => 'integer',
         'unit_price' => 'decimal:2',
         'subtotal' => 'decimal:2',
-        'discount' => 'decimal:2',
-        'tax' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
+        'tax_total' => 'decimal:2',
+        'shipping_total' => 'decimal:2',
         'total' => 'decimal:2',
-        'commission' => 'decimal:2',
-        'commission_rate' => 'decimal:2',
-        'is_shippable' => 'boolean',
+        'variant_attributes' => 'json',
         'download_limit' => 'integer',
+        'is_digital' => 'boolean',
     ];
+
+    public function getNameAttribute()
+    {
+        return $this->product_name;
+    }
+
+    public function getSkuAttribute()
+    {
+        return $this->product_sku;
+    }
+
+    public function getTaxAttribute()
+    {
+        return $this->tax_total;
+    }
 
     public function order()
     {

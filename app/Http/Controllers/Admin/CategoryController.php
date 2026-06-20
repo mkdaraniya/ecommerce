@@ -19,7 +19,22 @@ class CategoryController extends Controller
                 Category::with('parent')->withCount('products'),
                 $request,
                 ['id', 'name', 'slug', 'display_order', 'status', 'is_featured'],
-                ['name', 'slug']
+                ['name', 'slug'],
+                function ($category) {
+                    $category->parent_name = $category->parent?->name ?? '-';
+                    $category->products_count = $category->products_count ?? 0;
+                    $category->status = $category->status === 'active'
+                        ? '<span class="badge bg-success badge-status">Active</span>'
+                        : '<span class="badge bg-secondary badge-status">Inactive</span>';
+                    $category->is_featured = $category->is_featured
+                        ? '<span class="badge bg-info badge-status">Featured</span>'
+                        : '<span class="badge bg-light text-muted badge-status">No</span>';
+                    $category->actions = '<div class="d-flex gap-1">'
+                        . '<button type="button" class="btn btn-sm btn-outline-primary" data-open-modal data-url="' . route('admin.categories.edit', $category->id) . '" data-title="Edit Category"><i class="bi bi-pencil"></i></button>'
+                        . '<button type="button" class="btn btn-sm btn-outline-danger" data-confirm-delete data-url="' . route('admin.categories.destroy', $category->id) . '" data-table="categories-table" data-message="Delete this category?"><i class="bi bi-trash"></i></button>'
+                        . '</div>';
+                    return $category;
+                }
             );
         }
 

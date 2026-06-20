@@ -52,13 +52,14 @@
                 <table class="table table-admin mb-0">
                     <thead>
                         <tr>
-                            <th>Order #</th>
+                            @php $sortBy = request('sort_by', 'created_at'); $sortOrder = request('sort_order', 'desc'); @endphp
+                            <th><a href="{{ route('admin.orders.index', array_merge(request()->query(), ['sort_by' => 'order_number', 'sort_order' => $sortBy === 'order_number' && $sortOrder === 'asc' ? 'desc' : 'asc'])) }}" class="text-decoration-none text-dark">Order # {!! $sortBy === 'order_number' ? ($sortOrder === 'asc' ? '▲' : '▼') : '' !!}</a></th>
                             <th>Customer</th>
                             <th>Items</th>
-                            <th>Total</th>
-                            <th>Payment</th>
-                            <th>Status</th>
-                            <th>Date</th>
+                            <th><a href="{{ route('admin.orders.index', array_merge(request()->query(), ['sort_by' => 'total', 'sort_order' => $sortBy === 'total' && $sortOrder === 'asc' ? 'desc' : 'asc'])) }}" class="text-decoration-none text-dark">Total {!! $sortBy === 'total' ? ($sortOrder === 'asc' ? '▲' : '▼') : '' !!}</a></th>
+                            <th><a href="{{ route('admin.orders.index', array_merge(request()->query(), ['sort_by' => 'payment_status', 'sort_order' => $sortBy === 'payment_status' && $sortOrder === 'asc' ? 'desc' : 'asc'])) }}" class="text-decoration-none text-dark">Payment {!! $sortBy === 'payment_status' ? ($sortOrder === 'asc' ? '▲' : '▼') : '' !!}</a></th>
+                            <th><a href="{{ route('admin.orders.index', array_merge(request()->query(), ['sort_by' => 'status', 'sort_order' => $sortBy === 'status' && $sortOrder === 'asc' ? 'desc' : 'asc'])) }}" class="text-decoration-none text-dark">Status {!! $sortBy === 'status' ? ($sortOrder === 'asc' ? '▲' : '▼') : '' !!}</a></th>
+                            <th><a href="{{ route('admin.orders.index', array_merge(request()->query(), ['sort_by' => 'created_at', 'sort_order' => $sortBy === 'created_at' && $sortOrder === 'asc' ? 'desc' : 'asc'])) }}" class="text-decoration-none text-dark">Date {!! $sortBy === 'created_at' ? ($sortOrder === 'asc' ? '▲' : '▼') : '' !!}</a></th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -67,8 +68,8 @@
                             <tr>
                                 <td class="fw-semibold">#{{ $order->order_number }}</td>
                                 <td>
-                                    <span class="d-block">{{ $order->customer_name ?? $order->shipping_first_name.' '.$order->shipping_last_name }}</span>
-                                    <small class="text-muted">{{ $order->customer_email ?? $order->shipping_email }}</small>
+                                    <span class="d-block">{{ $order->user->name ?? 'Guest' }}</span>
+                                    <small class="text-muted">{{ $order->user->email ?? '' }}</small>
                                 </td>
                                 <td>{{ $order->items_count ?? $order->items->count() }}</td>
                                 <td class="fw-semibold">{{ number_format($order->total, 2) }} {{ config('settings.currency', 'USD') }}</td>

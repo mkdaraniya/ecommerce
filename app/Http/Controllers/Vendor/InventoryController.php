@@ -30,20 +30,20 @@ class InventoryController extends Controller
             'shelf_location' => 'nullable|string|max:255',
         ]);
 
-        $beforeQty = $inventory->quantity;
-        $inventory->update($request->all());
+        $beforeQty = $inventory->stock_qty;
+        $inventory->update(['stock_qty' => $request->quantity] + $request->except('quantity'));
 
         if ($beforeQty != $request->quantity) {
             InventoryMovement::create([
                 'inventory_id' => $inventory->id,
                 'product_id' => $inventory->product_id,
                 'variant_id' => $inventory->variant_id,
-                'type' => $request->quantity > $beforeQty ? 'incoming' : 'outgoing',
-                'quantity' => abs($request->quantity - $beforeQty),
-                'before_quantity' => $beforeQty,
-                'after_quantity' => $request->quantity,
+                'movement_type' => $request->quantity > $beforeQty ? 'incoming' : 'outgoing',
+                'quantity_change' => abs($request->quantity - $beforeQty),
+                'quantity_before' => $beforeQty,
+                'quantity_after' => $request->quantity,
                 'reference_type' => 'manual',
-                'notes' => $request->notes ?? 'Manual adjustment',
+                'reason' => $request->notes ?? 'Manual adjustment',
                 'created_by' => auth()->id(),
             ]);
         }
@@ -62,7 +62,7 @@ class InventoryController extends Controller
         foreach ($request->inventory as $item) {
             $inventory = Inventory::where('vendor_id', auth()->user()->vendor->id)
                 ->findOrFail($item['id']);
-            $inventory->update(['quantity' => $item['quantity']]);
+            $inventory->update(['stock_qty' => $item['quantity']]);
         }
 
         return back()->with('success', 'Inventory updated in bulk');

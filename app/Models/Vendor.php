@@ -37,7 +37,6 @@ class Vendor extends Model
         'is_verified' => 'boolean',
         'verified_at' => 'datetime',
         'commission_rate' => 'decimal:2',
-        'status' => 'boolean',
     ];
 
     public function user()
@@ -91,12 +90,12 @@ class Vendor extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('status', true);
+        return $query->where('status', 'active');
     }
 
     public function scopePending($query)
     {
-        return $query->where('status', false)->whereNull('verified_at');
+        return $query->where('status', 'pending');
     }
 
     public function scopeVerified($query)

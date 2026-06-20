@@ -10,14 +10,14 @@ class SendOrderConfirmation
 {
     public function handle(OrderPlaced $event): void
     {
-        $order = $event->order;
+        // $order = $event->order;
 
-        Mail::to($order->user->email)
-            ->send(new OrderConfirmationMail($order));
+        // Mail::to($order->user->email)
+        //     ->send(new OrderConfirmationMail($order));
 
-        if ($order->vendor) {
-            Mail::to($order->vendor->email)
-                ->send(new OrderConfirmationMail($order));
-        }
+        // if ($order->vendor) {
+        //     Mail::to($order->vendor->email)
+        //         ->send(new OrderConfirmationMail($order));
+        // }
     }
 }

@@ -9,17 +9,26 @@ use App\Models\Banner;
 use App\Models\Slider;
 use App\Models\Vendor;
 use App\Models\BlogPost;
+use App\Models\Brand;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        $featuredProducts = Product::active()->visible()->featured()->inStock()->with(['images', 'vendor'])->latest()->take(12)->get();
-        $categories = Category::active()->root()->with(['children'])->orderBy('created_at')->take(8)->get();
         $sliders = Slider::active()->orderBy('sort_order')->get();
         $banners = Banner::active()->orderBy('sort_order')->get();
-        $newArrivals = Product::active()->visible()->inStock()->with(['images'])->latest()->take(8)->get();
+
+        $featuredCategories = Category::active()->where('is_featured', true)->root()->withCount('products')->orderBy('display_order')->take(8)->get();
+        if ($featuredCategories->isEmpty()) {
+            $featuredCategories = Category::active()->root()->withCount('products')->orderBy('display_order')->take(8)->get();
+        }
+
         $bestSellers = Product::active()->visible()->inStock()->bestseller()->with(['images'])->take(8)->get();
+        $newArrivals = Product::active()->visible()->inStock()->with(['images'])->latest()->take(8)->get();
+        $featuredProducts = Product::active()->visible()->featured()->inStock()->with(['images', 'vendor'])->latest()->take(12)->get();
+
+        $brands = Brand::active()->take(12)->get();
+
         $topVendors = Vendor::active()->verified()
             ->where('is_featured', true)
             ->withCount('products')
@@ -27,11 +36,13 @@ class HomeController extends Controller
             ->orderBy('rating', 'desc')
             ->take(6)
             ->get();
+
         $blogPosts = BlogPost::published()->featured()->with(['author', 'categories'])->take(3)->get();
 
         return view('frontend.home.index', compact(
-            'featuredProducts', 'categories', 'sliders', 'banners',
-            'newArrivals', 'bestSellers', 'topVendors', 'blogPosts'
+            'sliders', 'banners',
+            'featuredCategories', 'bestSellers', 'newArrivals', 'featuredProducts',
+            'brands', 'topVendors', 'blogPosts'
         ));
     }
 }

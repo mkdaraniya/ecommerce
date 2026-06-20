@@ -22,7 +22,7 @@ class DashboardController extends Controller
             'total_customers' => User::whereHas('roles', fn($q) => $q->where('slug', 'customer'))->count(),
             'pending_orders' => Order::pending()->count(),
             'pending_vendors' => Vendor::pending()->count(),
-            'low_stock_products' => Product::where('track_inventory', true)->whereColumn('stock_quantity', '<=', 'low_stock_threshold')->count(),
+            'low_stock_products' => Product::where('is_stock_tracked', 1)->whereColumn('stock_qty', '<=', 'low_stock_threshold')->count(),
         ];
 
         $recentOrders = Order::with(['user', 'vendor'])->latest()->take(10)->get();

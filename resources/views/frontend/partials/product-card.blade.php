@@ -15,12 +15,12 @@
 
     <div class="product-image position-relative overflow-hidden">
         <a href="{{ route('products.show', $product->slug) }}">
-            <img src="{{ asset($product->featured_image ?? 'images/placeholder.png') }}"
+            <img src="{{ imageUrl($product->featured_image, 'product') }}"
                  class="card-img-top"
                  alt="{{ $product->name }}"
-                 style="height:250px;object-fit:cover;transition:transform .3s;">
+                 style="height:250px;object-fit:cover;">
         </a>
-        <div class="product-actions position-absolute top-50 end-0 translate-middle-y d-flex flex-column gap-1 pe-2 opacity-0" style="transition:opacity .3s;">
+        <div class="product-actions position-absolute top-50 end-0 translate-middle-y d-flex flex-column gap-1 pe-2">
             <button class="btn btn-light btn-sm rounded-circle shadow add-to-wishlist" data-product-id="{{ $product->id }}" style="width:36px;height:36px;" data-bs-toggle="tooltip" title="Add to Wishlist">
                 <i class="far fa-heart"></i>
             </button>
@@ -63,30 +63,20 @@
         </div>
 
         <div class="mt-2 d-flex gap-2">
-            <button class="btn btn-primary btn-sm flex-grow-1 add-to-cart" data-product-id="{{ $product->id }}">
-                <i class="fas fa-shopping-cart me-1"></i>Add to Cart
-            </button>
+            <form action="{{ route('cart.add') }}" method="POST" class="flex-grow-1">
+                @csrf
+                <input type="hidden" name="product_id" value="{{ $product->id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-primary btn-sm w-100 add-to-cart">
+                    <i class="fas fa-shopping-cart me-1"></i>Add to Cart
+                </button>
+            </form>
         </div>
     </div>
 </div>
 
 <style>
-    .product-card:hover .product-image img {
-        transform: scale(1.05);
-    }
-    .product-card:hover .product-actions {
-        opacity: 1 !important;
-    }
-    .product-card .card-img-top {
-        transition: transform .3s;
-    }
     .product-actions .btn:hover i {
         color: #0d9488;
-    }
-    .product-card {
-        transition: box-shadow .3s;
-    }
-    .product-card:hover {
-        box-shadow: 0 .5rem 1rem rgba(0,0,0,.1) !important;
     }
 </style>

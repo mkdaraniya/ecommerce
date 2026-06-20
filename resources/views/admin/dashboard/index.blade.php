@@ -241,7 +241,7 @@
                     labels: {!! json_encode(['Pending','Processing','Shipped','Delivered','Cancelled']) !!},
                     datasets: [{
                         data: {!! json_encode([$orderStats['pending'] ?? 0, $orderStats['processing'] ?? 0, $orderStats['shipped'] ?? 0, $orderStats['delivered'] ?? 0, $orderStats['cancelled'] ?? 0]) !!},
-                        backgroundColor: ['#d97706','#0284c7','#0d9488','#059669','#dc2626']
+                        backgroundColor: ['#d97706','#14b8a6','#0d9488','#059669','#dc2626']
                     }]
                 },
                 options: {

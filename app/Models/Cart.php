@@ -14,22 +14,40 @@ class Cart extends Model
         'session_id',
         'coupon_id',
         'subtotal',
-        'discount',
-        'shipping',
-        'tax',
+        'discount_amount',
+        'shipping_total',
+        'tax_total',
         'total',
+        'converted_total',
+        'currency_code',
         'notes',
         'expires_at',
     ];
 
     protected $casts = [
         'subtotal' => 'decimal:2',
-        'discount' => 'decimal:2',
-        'shipping' => 'decimal:2',
-        'tax' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
+        'shipping_total' => 'decimal:2',
+        'tax_total' => 'decimal:2',
         'total' => 'decimal:2',
+        'converted_total' => 'decimal:2',
         'expires_at' => 'datetime',
     ];
+
+    public function getDiscountAttribute()
+    {
+        return $this->discount_amount;
+    }
+
+    public function getTaxAttribute()
+    {
+        return $this->tax_total;
+    }
+
+    public function getShippingAttribute()
+    {
+        return $this->shipping_total;
+    }
 
     public function user()
     {

@@ -16,10 +16,9 @@
 <div class="card card-dashboard">
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-admin data-table" id="categories-table" data-url="{{ route('admin.categories.index') }}">
+            <table class="table table-admin data-table" id="categories-table">
                 <thead>
                     <tr>
-                        <th data-column="id" data-orderable="true">#</th>
                         <th data-column="name" data-searchable="true">Name</th>
                         <th data-column="parent_name">Parent</th>
                         <th data-column="products_count">Products</th>
@@ -35,11 +34,10 @@
 </div>
 @endsection
 
-@section('scripts')
+@push('scripts')
 <script>
 $(function () {
     var table = initDataTable('categories-table', '{{ route('admin.categories.index') }}', [
-        { data: 'id' },
         { data: 'name' },
         { data: 'parent_name', defaultContent: '-' },
         { data: 'products_count', defaultContent: '0' },
@@ -50,4 +48,4 @@ $(function () {
     ], { order: [[6, 'asc']] });
 });
 </script>
-@endsection
+@endpush

@@ -9,24 +9,26 @@ class InventoryMovement extends Model
 {
     use HasFactory;
 
+    const UPDATED_AT = null;
+
     protected $fillable = [
         'inventory_id',
         'product_id',
         'variant_id',
-        'type',
-        'quantity',
-        'before_quantity',
-        'after_quantity',
+        'movement_type',
+        'quantity_change',
+        'quantity_before',
+        'quantity_after',
         'reference_type',
         'reference_id',
-        'notes',
+        'reason',
         'created_by',
     ];
 
     protected $casts = [
-        'quantity' => 'integer',
-        'before_quantity' => 'integer',
-        'after_quantity' => 'integer',
+        'quantity_change' => 'integer',
+        'quantity_before' => 'integer',
+        'quantity_after' => 'integer',
     ];
 
     public function inventory()

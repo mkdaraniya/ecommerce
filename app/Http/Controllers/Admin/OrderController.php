@@ -10,24 +10,46 @@ use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $query = Order::with(['user', 'vendor', 'items']);
 
-        if (request()->filled('status')) {
-            $query->byStatus(request('status'));
+        if ($request->filled('status')) {
+            $query->byStatus($request->status);
         }
-        if (request()->filled('payment_status')) {
-            $query->byPaymentStatus(request('payment_status'));
+        if ($request->filled('payment_status')) {
+            $query->byPaymentStatus($request->payment_status);
         }
-        if (request()->filled('vendor_id')) {
-            $query->byVendor(request('vendor_id'));
+        if ($request->filled('vendor_id')) {
+            $query->byVendor($request->vendor_id);
         }
-        if (request()->filled('search')) {
-            $query->where('order_number', 'like', '%' . request('search') . '%');
+        if ($request->filled('search')) {
+            $query->where(function ($q) use ($request) {
+                $search = $request->search;
+                $q->where('order_number', 'like', "%{$search}%")
+                  ->orWhereHas('user', function ($uq) use ($search) {
+                      $uq->where('name', 'like', "%{$search}%")
+                         ->orWhere('email', 'like', "%{$search}%");
+                  });
+            });
         }
 
-        $orders = $query->latest()->paginate(config('marketplace.pagination.admin_per_page'));
+        if ($request->filled('date_from')) {
+            $query->whereDate('created_at', '>=', $request->date_from);
+        }
+        if ($request->filled('date_to')) {
+            $query->whereDate('created_at', '<=', $request->date_to);
+        }
+
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $allowedSorts = ['order_number', 'total', 'payment_status', 'status', 'created_at'];
+
+        if (in_array($sortBy, $allowedSorts)) {
+            $query->orderBy($sortBy, $sortOrder === 'asc' ? 'asc' : 'desc');
+        }
+
+        $orders = $query->paginate(config('marketplace.pagination.admin_per_page'));
         $statuses = config('marketplace.order.statuses');
 
         return view('admin.orders.index', compact('orders', 'statuses'));

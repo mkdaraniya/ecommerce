@@ -109,27 +109,21 @@
                                 <h6 class="mb-0 fw-bold"><i class="fas fa-truck me-2"></i>Shipping Method</h6>
                             </div>
                             <div class="card-body">
-                                @php
-                                    $shippingMethods = [
-                                        ['id' => 'free', 'name' => 'Free Shipping', 'description' => '5-7 business days', 'price' => 0],
-                                        ['id' => 'standard', 'name' => 'Standard Shipping', 'description' => '3-5 business days', 'price' => 5.99],
-                                        ['id' => 'express', 'name' => 'Express Shipping', 'description' => '1-2 business days', 'price' => 14.99],
-                                        ['id' => 'overnight', 'name' => 'Overnight Shipping', 'description' => 'Next day delivery', 'price' => 24.99],
-                                    ];
-                                @endphp
+                                @php $shippingMethods = $shippingMethods ?? collect(); @endphp
                                 @foreach($shippingMethods as $method)
+                                    @php $baseRate = $method->rates->first()?->base_rate ?? 0; @endphp
                                     <div class="form-check mb-2">
-                                        <input class="form-check-input shipping-method" type="radio" name="shipping_method" value="{{ $method['id'] }}"
-                                            id="shipping_{{ $method['id'] }}" {{ $loop->first ? 'checked' : '' }}
-                                            data-price="{{ $method['price'] }}">
-                                        <label class="form-check-label d-flex justify-content-between" for="shipping_{{ $method['id'] }}">
+                                        <input class="form-check-input shipping-method" type="radio" name="shipping_method_id" value="{{ $method->id }}"
+                                            id="shipping_{{ $method->id }}" {{ $loop->first ? 'checked' : '' }}
+                                            data-price="{{ $baseRate }}">
+                                        <label class="form-check-label d-flex justify-content-between" for="shipping_{{ $method->id }}">
                                             <span>
-                                                <strong>{{ $method['name'] }}</strong><br>
-                                                <small class="text-muted">{{ $method['description'] }}</small>
+                                                <strong>{{ $method->name }}</strong><br>
+                                                <small class="text-muted">{{ $method->description ?? ($baseRate > 0 ? 'Calculated at checkout' : 'Free shipping') }}</small>
                                             </span>
                                             <span class="fw-semibold">
-                                                @if($method['price'] > 0)
-                                                    {{ number_format($method['price'], 2) }} {{ config('settings.currency', 'USD') }}
+                                                @if($baseRate > 0)
+                                                    {{ number_format($baseRate, 2) }} {{ config('settings.currency', 'USD') }}
                                                 @else
                                                     Free
                                                 @endif
@@ -196,15 +190,15 @@
                                 <h6 class="mb-0 fw-bold">Order Summary</h6>
                             </div>
                             <div class="card-body">
-                                @php $cartItems = Cart::instance('default')->content(); @endphp
+                                @php $cartItems = $cart->items ?? collect(); @endphp
                                 @foreach($cartItems as $item)
                                     <div class="d-flex align-items-center gap-2 mb-2">
-                                        <img src="{{ asset($item->product->featured_image ?? 'images/placeholder.png') }}" class="rounded" style="width:40px;height:40px;object-fit:cover;">
+                                        <img src="{{ imageUrl($item->product?->featured_image, 'product') }}" class="rounded" style="width:40px;height:40px;object-fit:cover;">
                                         <div class="flex-grow-1 small">
-                                            <span class="d-block">{{ $item->name }}</span>
-                                            <span class="text-muted">Qty: {{ $item->qty }}</span>
+                                            <span class="d-block">{{ $item->product?->name ?? 'Product' }}</span>
+                                            <span class="text-muted">Qty: {{ $item->quantity }}</span>
                                         </div>
-                                        <span class="fw-semibold small">{{ number_format($item->price * $item->qty, 2) }} {{ config('settings.currency', 'USD') }}</span>
+                                        <span class="fw-semibold small">{{ number_format($item->price * $item->quantity, 2) }} {{ config('settings.currency', 'USD') }}</span>
                                     </div>
                                 @endforeach
 
@@ -212,7 +206,7 @@
                                 <table class="table table-borderless mb-0 small">
                                     <tr>
                                         <td class="ps-0">Subtotal</td>
-                                        <td class="text-end pe-0">{{ number_format(Cart::instance('default')->subtotal(), 2) }} {{ config('settings.currency', 'USD') }}</td>
+                                        <td class="text-end pe-0">{{ number_format($cart->subtotal ?? 0, 2) }} {{ config('settings.currency', 'USD') }}</td>
                                     </tr>
                                     <tr>
                                         <td class="ps-0">Shipping</td>
@@ -220,12 +214,12 @@
                                     </tr>
                                     <tr>
                                         <td class="ps-0">Tax</td>
-                                        <td class="text-end pe-0">{{ number_format(Cart::instance('default')->tax(), 2) }} {{ config('settings.currency', 'USD') }}</td>
+                                        <td class="text-end pe-0">{{ number_format($cart->tax_total ?? 0, 2) }} {{ config('settings.currency', 'USD') }}</td>
                                     </tr>
                                     <tr class="border-top">
                                         <td class="ps-0 fw-bold">Total</td>
-                                        <td class="text-end pe-0 fw-bold text-primary fs-5" id="orderTotal">
-                                            {{ number_format(Cart::instance('default')->total(), 2) }} {{ config('settings.currency', 'USD') }}
+                                        <td class="text-end pe-0 fw-bold" style="color:#0d9488;" id="orderTotal">
+                                            {{ number_format($cart->total ?? 0, 2) }} {{ config('settings.currency', 'USD') }}
                                         </td>
                                     </tr>
                                 </table>
@@ -233,11 +227,11 @@
                                 <div class="mt-3">
                                     <div class="input-group input-group-sm mb-2">
                                         <input type="text" name="coupon_code" class="form-control" placeholder="Coupon code">
-                                        <button type="button" class="btn btn-outline-primary apply-coupon-checkout">Apply</button>
+                                        <button type="button" class="btn btn-outline-secondary apply-coupon-checkout">Apply</button>
                                     </div>
                                 </div>
 
-                                <button type="submit" class="btn btn-primary w-100 btn-lg mt-3" id="placeOrderBtn">
+                                <button type="submit" class="btn btn-teal w-100 btn-lg mt-3" style="background:#0d9488;color:#fff;" id="placeOrderBtn">
                                     <i class="fas fa-lock me-2"></i>Place Order
                                 </button>
                             </div>
@@ -249,14 +243,14 @@
     </section>
 @endsection
 
-@section('scripts')
+@push('scripts')
     <script>
         document.querySelectorAll('.shipping-method').forEach(method => {
             method.addEventListener('change', function() {
                 let price = parseFloat(this.dataset.price);
                 let shippingDisplay = document.querySelector('.shipping-display');
                 let orderTotal = document.getElementById('orderTotal');
-                let baseTotal = {{ Cart::instance('default')->total() }};
+                let baseTotal = {{ $cart->total ?? 0 }};
 
                 if (price > 0) {
                     shippingDisplay.textContent = price.toFixed(2) + ' {{ config('settings.currency', 'USD') }}';
@@ -275,4 +269,4 @@
             });
         });
     </script>
-@endsection
+@endpush

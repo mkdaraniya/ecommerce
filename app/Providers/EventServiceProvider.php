@@ -43,9 +43,6 @@ class EventServiceProvider extends ServiceProvider
             LogUserActivity::class,
             CacheUserPermissionsOnLogin::class,
         ],
-        \Illuminate\Auth\Events\Login::class => [
-            CacheUserPermissionsOnLogin::class,
-        ],
         OrderPlaced::class => [
             SendOrderConfirmation::class,
             UpdateProductStock::class,

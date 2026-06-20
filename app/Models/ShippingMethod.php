@@ -30,12 +30,12 @@ class ShippingMethod extends Model
 
     public function rates()
     {
-        return $this->hasMany(ShippingRate::class, 'method_id');
+        return $this->hasMany(ShippingRate::class);
     }
 
     public function shipments()
     {
-        return $this->hasMany(Shipment::class, 'method_id');
+        return $this->hasMany(Shipment::class);
     }
 
     public function scopeActive($query)

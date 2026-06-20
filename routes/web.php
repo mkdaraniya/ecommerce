@@ -134,13 +134,57 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 /*
 |--------------------------------------------------------------------------
+| Currency & Language Switching
+|--------------------------------------------------------------------------
+*/
+Route::get('/currency/{code}', function ($code) {
+    $supported = ['USD', 'EUR', 'GBP', 'INR'];
+    if (in_array(strtoupper($code), $supported)) {
+        session(['currency' => strtoupper($code)]);
+    }
+    return redirect()->back();
+})->name('currency.switch');
+
+Route::get('/lang/{code}', function ($code) {
+    $supported = ['en', 'es', 'fr', 'de'];
+    if (in_array($code, $supported)) {
+        session(['locale' => $code]);
+        app()->setLocale($code);
+    }
+    return redirect()->back();
+})->name('language.switch');
+
+/*
+|--------------------------------------------------------------------------
+| Vendor Registration (Public)
+|--------------------------------------------------------------------------
+*/
+Route::get('/vendor/register', [App\Http\Controllers\Frontend\VendorRegisterController::class, 'showForm'])->name('vendor.register');
+Route::post('/vendor/register', [App\Http\Controllers\Frontend\VendorRegisterController::class, 'register'])->name('vendor.register.post');
+
+/*
+|--------------------------------------------------------------------------
+| Sitemap
+|--------------------------------------------------------------------------
+*/
+Route::get('/sitemap', function () {
+    $pages = \App\Models\CmsPage::active()->get();
+    $categories = \App\Models\Category::where('status', 'active')->get();
+    $products = \App\Models\Product::where('status', 'active')->get();
+    return view('frontend.partials.sitemap', compact('pages', 'categories', 'products'));
+})->name('sitemap');
+
+/*
+|--------------------------------------------------------------------------
 | Customer Routes
 |--------------------------------------------------------------------------
 */
+Route::post('/review/{productId}', [AccountController::class, 'storeReview'])->name('review.store')->middleware('auth');
+
 Route::middleware(['auth'])->prefix('account')->name('customer.')->group(function () {
     Route::get('/', [AccountController::class, 'index'])->name('dashboard');
     Route::get('/profile', [AccountController::class, 'profile'])->name('profile');
-    Route::post('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
+    Route::put('/profile', [AccountController::class, 'updateProfile'])->name('profile.update');
     Route::post('/password', [AccountController::class, 'changePassword'])->name('password.change');
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
@@ -148,6 +192,10 @@ Route::middleware(['auth'])->prefix('account')->name('customer.')->group(functio
     Route::post('/orders/{id}/return', [OrderController::class, 'returnOrder'])->name('orders.return');
     Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist');
     Route::post('/wishlist/toggle/{productId}', [WishlistController::class, 'toggle'])->name('wishlist.toggle');
+    Route::get('/addresses', [AccountController::class, 'addresses'])->name('addresses');
+    Route::post('/addresses', [AccountController::class, 'storeAddress'])->name('addresses.store');
+    Route::post('/addresses/{id}', [AccountController::class, 'updateAddress'])->name('addresses.update');
+    Route::post('/addresses/{id}/delete', [AccountController::class, 'deleteAddress'])->name('addresses.delete');
 });
 
 /*

@@ -14,14 +14,14 @@
             <div class="card border-0 shadow-sm overflow-hidden">
                 <div class="vendor-banner" style="height:200px;background:linear-gradient(135deg,#667eea,#764ba2);">
                     @if($vendor->banner)
-                        <img src="{{ asset($vendor->banner) }}" class="w-100 h-100" style="object-fit:cover;">
+                        <img src="{{ imageUrl($vendor->banner, 'banner') }}" class="w-100 h-100" style="object-fit:cover;">
                     @endif
                 </div>
                 <div class="card-body p-4">
                     <div class="row align-items-center">
                         <div class="col-auto">
                             <div class="rounded-circle bg-white shadow-sm p-1" style="margin-top:-80px;">
-                                <img src="{{ asset($vendor->logo ?? 'images/store-placeholder.png') }}" alt="{{ $vendor->store_name }}" class="rounded-circle" style="width:120px;height:120px;object-fit:cover;">
+                                <img src="{{ imageUrl($vendor->logo, 'vendor') }}" alt="{{ $vendor->store_name }}" class="rounded-circle" style="width:120px;height:120px;object-fit:cover;">
                             </div>
                         </div>
                         <div class="col">

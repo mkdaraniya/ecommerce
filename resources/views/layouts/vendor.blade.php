@@ -236,16 +236,6 @@
             </nav>
 
             <div class="container-fluid px-4 py-3">
-                @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">{{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
-                @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">{{ session('error') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
                 @yield('content')
             </div>
 
@@ -266,5 +256,11 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ asset('js/app.js') }}"></script>
     @stack('scripts')
+    @if(session('success'))
+        <script>$(function(){ toastSuccess('{{ session('success') }}'); });</script>
+    @endif
+    @if(session('error'))
+        <script>$(function(){ toastError('{{ session('error') }}'); });</script>
+    @endif
 </body>
 </html>

@@ -12,15 +12,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-3 mb-4">
-                    <div class="card border-0 shadow-sm">
-                        <div class="list-group list-group-flush">
-                            <a href="{{ route('customer.dashboard') }}" class="list-group-item list-group-item-action">Dashboard</a>
-                            <a href="{{ route('customer.orders.index') }}" class="list-group-item list-group-item-action">My Orders</a>
-                            <a href="{{ route('customer.profile') }}" class="list-group-item list-group-item-action active">My Profile</a>
-                            <a href="{{ route('customer.profile') }}" class="list-group-item list-group-item-action">Addresses</a>
-                            <a href="{{ route('customer.wishlist') }}" class="list-group-item list-group-item-action">Wishlist</a>
-                        </div>
-                    </div>
+                    @include('frontend.account.sidebar')
                 </div>
 
                 <div class="col-lg-9">

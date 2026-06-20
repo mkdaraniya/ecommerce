@@ -16,8 +16,8 @@ class WishlistController extends Controller
 
     public function index()
     {
-        $wishlists = auth()->user()->wishlist()->with('product.images')->latest()->get();
-        return view('frontend.wishlist.index', compact('wishlists'));
+        $wishlistItems = auth()->user()->wishlist()->with('product.images')->latest()->get();
+        return view('frontend.wishlist.index', compact('wishlistItems'));
     }
 
     public function toggle($productId)

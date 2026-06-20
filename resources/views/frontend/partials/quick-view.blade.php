@@ -1,6 +1,6 @@
 <div class="row">
     <div class="col-md-6">
-        <img src="{{ asset($product->featured_image ?? 'images/placeholder.png') }}" class="img-fluid rounded" alt="{{ $product->name }}">
+        <img src="{{ imageUrl($product->featured_image, 'product') }}" class="img-fluid rounded" alt="{{ $product->name }}">
     </div>
     <div class="col-md-6">
         <h4 class="fw-bold">{{ $product->name }}</h4>

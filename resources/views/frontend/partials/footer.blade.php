@@ -33,8 +33,8 @@
                     <li class="mb-2"><a href="{{ route('home') }}" class="text-white-50 text-decoration-none">Home</a></li>
                     <li class="mb-2"><a href="{{ route('products.index') }}" class="text-white-50 text-decoration-none">Shop</a></li>
                     <li class="mb-2"><a href="{{ route('blog.index') }}" class="text-white-50 text-decoration-none">Blog</a></li>
-                    <li class="mb-2"><a href="#vendors" class="text-white-50 text-decoration-none">Our Vendors</a></li>
-                    <li class="mb-2"><a href="#about" class="text-white-50 text-decoration-none">About Us</a></li>
+                    <li class="mb-2"><a href="{{ route('sitemap') }}" class="text-white-50 text-decoration-none">Sitemap</a></li>
+                    <li class="mb-2"><a href="{{ route('pages.show', 'about-us') }}" class="text-white-50 text-decoration-none">About Us</a></li>
                     <li class="mb-2"><a href="{{ route('contact') }}" class="text-white-50 text-decoration-none">Contact Us</a></li>
                 </ul>
             </div>
@@ -46,8 +46,8 @@
                     <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Shipping & Delivery</a></li>
                     <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Returns & Exchanges</a></li>
                     <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Payment Methods</a></li>
-                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Privacy Policy</a></li>
-                    <li class="mb-2"><a href="#" class="text-white-50 text-decoration-none">Terms & Conditions</a></li>
+                    <li class="mb-2"><a href="{{ route('pages.show', 'privacy-policy') }}" class="text-white-50 text-decoration-none">Privacy Policy</a></li>
+                    <li class="mb-2"><a href="{{ route('pages.show', 'terms-conditions') }}" class="text-white-50 text-decoration-none">Terms & Conditions</a></li>
                 </ul>
             </div>
 
@@ -82,9 +82,9 @@
             </div>
             <div class="col-md-6 text-center text-md-end">
                 <small class="text-white-50">
-                    <a href="#" class="text-white-50 text-decoration-none me-2">Privacy</a>
-                    <a href="#" class="text-white-50 text-decoration-none me-2">Terms</a>
-                    <a href="#" class="text-white-50 text-decoration-none">Sitemap</a>
+                    <a href="{{ route('pages.show', 'privacy-policy') }}" class="text-white-50 text-decoration-none me-2">Privacy</a>
+                    <a href="{{ route('pages.show', 'terms-conditions') }}" class="text-white-50 text-decoration-none me-2">Terms</a>
+                    <a href="{{ route('sitemap') }}" class="text-white-50 text-decoration-none">Sitemap</a>
                 </small>
             </div>
         </div>

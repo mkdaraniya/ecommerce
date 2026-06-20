@@ -29,7 +29,7 @@
                                         @foreach($cartItems as $item)
                                             <tr>
                                                 <td>
-                                                    <img src="{{ asset($item->product->featured_image ?? 'images/placeholder.png') }}" alt="{{ $item->product->name }}" class="rounded" style="width:60px;height:60px;object-fit:cover;">
+                                                    <img src="{{ imageUrl($item->product->featured_image, 'product') }}" alt="{{ $item->product->name }}" class="rounded" style="width:60px;height:60px;object-fit:cover;">
                                                 </td>
                                                 <td>
                                                     <h6 class="mb-0">
@@ -65,11 +65,11 @@
                                 </table>
                             </div>
                             <div class="card-footer bg-white d-flex justify-content-between">
-                                <a href="{{ route('products.index') }}" class="btn btn-outline-primary btn-sm">
+                                <a href="{{ route('products.index') }}" class="btn btn-outline-secondary btn-sm">
                                     <i class="fas fa-arrow-left me-1"></i>Continue Shopping
                                 </a>
                                 <form action="{{ route('cart.index') }}" method="GET" class="d-inline">
-                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="alert('Clear cart functionality is not available.');">
+                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="event.preventDefault(); toastInfo('Clear cart feature is coming soon.');">
                                         <i class="fas fa-trash me-1"></i>Clear Cart
                                     </button>
                                 </form>
@@ -84,14 +84,14 @@
                                 <div class="card-body">
                                     @foreach($savedForLater as $item)
                                         <div class="d-flex align-items-center gap-3 mb-3">
-                                            <img src="{{ asset($item->product->featured_image ?? 'images/placeholder.png') }}" class="rounded" style="width:50px;height:50px;object-fit:cover;">
+                                            <img src="{{ imageUrl($item->product->featured_image, 'product') }}" class="rounded" style="width:50px;height:50px;object-fit:cover;">
                                             <div class="flex-grow-1">
                                                 <h6 class="mb-0 small">{{ $item->product->name }}</h6>
                                                 <small class="text-muted">{{ number_format($item->price, 2) }} {{ config('settings.currency', 'USD') }}</small>
                                             </div>
                                             <form action="{{ route('cart.add') }}" method="POST" class="d-inline">
                                                 @csrf
-                                                <button class="btn btn-sm btn-primary"><i class="fas fa-shopping-cart me-1"></i>Move to Cart</button>
+                                                <button class="btn btn-sm btn-teal" style="background:#0d9488;color:#fff;"><i class="fas fa-shopping-cart me-1"></i>Move to Cart</button>
                                             </form>
                                             <form action="{{ route('cart.remove', $item->id) }}" method="POST" class="d-inline">
                                                 @csrf
@@ -114,7 +114,7 @@
                                 <form action="{{ route('cart.coupon.apply') }}" method="POST" class="input-group">
                                     @csrf
                                     <input type="text" name="coupon_code" class="form-control" placeholder="Enter coupon code">
-                                    <button type="submit" class="btn btn-primary">Apply</button>
+                                    <button type="submit" class="btn btn-teal" style="background:#0d9488;color:#fff;">Apply</button>
                                 </form>
                                 @if(session('coupon'))
                                     <div class="alert alert-success mt-2 mb-0 py-2 small">
@@ -136,7 +136,7 @@
                                 <table class="table table-borderless mb-0">
                                     <tr>
                                         <td class="ps-0">Subtotal</td>
-                                        <td class="text-end pe-0 fw-semibold">{{ number_format(Cart::instance('default')->subtotal(), 2) }} {{ config('settings.currency', 'USD') }}</td>
+                                        <td class="text-end pe-0 fw-semibold">{{ number_format($subtotal, 2) }} {{ config('settings.currency', 'USD') }}</td>
                                     </tr>
                                     @if(session('coupon'))
                                         <tr>
@@ -150,14 +150,14 @@
                                     </tr>
                                     <tr>
                                         <td class="ps-0">Tax</td>
-                                        <td class="text-end pe-0">{{ number_format(Cart::instance('default')->tax(), 2) }} {{ config('settings.currency', 'USD') }}</td>
+                                        <td class="text-end pe-0">{{ number_format($tax, 2) }} {{ config('settings.currency', 'USD') }}</td>
                                     </tr>
                                     <tr class="border-top">
                                         <td class="ps-0 fw-bold fs-5">Total</td>
-                                        <td class="text-end pe-0 fw-bold fs-5 text-primary">{{ number_format(Cart::instance('default')->total(), 2) }} {{ config('settings.currency', 'USD') }}</td>
+                                        <td class="text-end pe-0 fw-bold fs-5" style="color:#0d9488;">{{ number_format($total, 2) }} {{ config('settings.currency', 'USD') }}</td>
                                     </tr>
                                 </table>
-                                <a href="{{ route('checkout.index') }}" class="btn btn-primary w-100 btn-lg mt-3">
+                                <a href="{{ route('checkout.index') }}" class="btn btn-teal w-100 btn-lg mt-3" style="background:#0d9488;color:#fff;">
                                     <i class="fas fa-lock me-2"></i>Proceed to Checkout
                                 </a>
                             </div>
@@ -178,7 +178,7 @@
     </section>
 @endsection
 
-@section('scripts')
+@push('scripts')
     <script>
         document.querySelectorAll('.update-cart').forEach(btn => {
             btn.addEventListener('click', function() {
@@ -209,4 +209,4 @@
             });
         });
     </script>
-@endsection
+@endpush

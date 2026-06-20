@@ -14,20 +14,20 @@
             <table class="table table-admin mb-0">
                 <thead>
                     <tr>
-                        <th>Transaction ID</th>
+                        @php $sortBy = request('sort_by', 'created_at'); $sortOrder = request('sort_order', 'desc'); @endphp
                         <th>Order</th>
                         <th>Customer</th>
-                        <th>Amount</th>
-                        <th>Method</th>
-                        <th>Status</th>
-                        <th>Date</th>
+                        <th><a href="{{ route('admin.payments.index', array_merge(request()->query(), ['sort_by' => 'amount', 'sort_order' => $sortBy === 'amount' && $sortOrder === 'asc' ? 'desc' : 'asc'])) }}" class="text-decoration-none text-dark">Amount {!! $sortBy === 'amount' ? ($sortOrder === 'asc' ? '▲' : '▼') : '' !!}</a></th>
+                        <th><a href="{{ route('admin.payments.index', array_merge(request()->query(), ['sort_by' => 'payment_method', 'sort_order' => $sortBy === 'payment_method' && $sortOrder === 'asc' ? 'desc' : 'asc'])) }}" class="text-decoration-none text-dark">Method {!! $sortBy === 'payment_method' ? ($sortOrder === 'asc' ? '▲' : '▼') : '' !!}</a></th>
+                        <th><a href="{{ route('admin.payments.index', array_merge(request()->query(), ['sort_by' => 'status', 'sort_order' => $sortBy === 'status' && $sortOrder === 'asc' ? 'desc' : 'asc'])) }}" class="text-decoration-none text-dark">Status {!! $sortBy === 'status' ? ($sortOrder === 'asc' ? '▲' : '▼') : '' !!}</a></th>
+                        <th><a href="{{ route('admin.payments.index', array_merge(request()->query(), ['sort_by' => 'created_at', 'sort_order' => $sortBy === 'created_at' && $sortOrder === 'asc' ? 'desc' : 'asc'])) }}" class="text-decoration-none text-dark">Date {!! $sortBy === 'created_at' ? ($sortOrder === 'asc' ? '▲' : '▼') : '' !!}</a></th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($payments ?? [] as $payment)
                         <tr>
-                            <td><small class="text-muted">{{ $payment->transaction_id ?? 'N/A' }}</small></td>
+                            <td><small class="text-muted">{{ $payment->gateway_transaction_id ?? '—' }}</small></td>
                             <td><a href="{{ route('admin.orders.show', $payment->order_id) }}" class="text-decoration-none">#{{ $payment->order_id }}</a></td>
                             <td><small>{{ $payment->order->user->name ?? 'N/A' }}</small></td>
                             <td class="fw-semibold">{{ number_format($payment->amount, 2) }}</td>
@@ -48,7 +48,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-3">{{ $payments->links() ?? '' }}</div>
+        <div class="mt-3">{{ $payments->appends(request()->query())->links() ?? '' }}</div>
     </div>
 </div>
 @endsection

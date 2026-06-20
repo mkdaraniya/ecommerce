@@ -3,50 +3,45 @@
 @section('title', 'Manage Roles')
 
 @section('content')
-<div class="content-header d-flex justify-content-between align-items-center">
+<div class="content-header d-flex justify-content-between align-items-center mb-3">
     <div>
         <h4 class="fw-bold mb-0">Roles</h4>
         <small class="text-muted">Manage user roles and permissions</small>
     </div>
-    <a href="{{ route('admin.roles.create') }}" class="btn btn-primary btn-sm">
+    <button type="button" class="btn btn-primary btn-sm" data-open-modal data-url="{{ route('admin.roles.create') }}" data-title="Add Role">
         <i class="bi bi-plus-lg me-1"></i>Add Role
-    </a>
+    </button>
 </div>
 
 <div class="card card-dashboard">
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-admin mb-0">
+            <table class="table table-admin data-table" id="roles-table">
                 <thead>
                     <tr>
-                        <th>Name</th>
-                        <th>Slug</th>
-                        <th>Users</th>
-                        <th>Permissions</th>
-                        <th>Actions</th>
+                        <th data-column="name" data-searchable="true">Name</th>
+                        <th data-column="description" data-searchable="true">Description</th>
+                        <th data-column="users_count">Users</th>
+                        <th data-column="permissions_count">Permissions</th>
+                        <th data-column="actions" data-orderable="false" data-searchable="false" style="width:100px;">Actions</th>
                     </tr>
                 </thead>
-                <tbody>
-                    @forelse($roles ?? [] as $role)
-                        <tr>
-                            <td class="fw-semibold">{{ $role->name }}</td>
-                            <td><small class="text-muted">{{ $role->slug }}</small></td>
-                            <td>{{ $role->users_count ?? 0 }}</td>
-                            <td>{{ $role->permissions_count ?? 0 }}</td>
-                            <td>
-                                <div class="d-flex gap-1">
-                                    <a href="{{ route('admin.roles.edit', $role->id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
-                                    <button type="button" class="btn btn-sm btn-outline-danger" data-confirm-delete data-url="{{ route('admin.roles.destroy', $role->id) }}" data-message="Delete this role?"><i class="bi bi-trash"></i></button>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="text-center py-4 text-muted">No roles found</td></tr>
-                    @endforelse
-                </tbody>
             </table>
         </div>
-        <div class="mt-3">{{ $roles->links() ?? '' }}</div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(function () {
+    initDataTable('roles-table', '{{ route('admin.roles.index') }}', [
+        { data: 'name' },
+        { data: 'description', defaultContent: '-' },
+        { data: 'users_count', defaultContent: '0' },
+        { data: 'permissions_count', defaultContent: '0' },
+        { data: 'actions', orderable: false, searchable: false }
+    ]);
+});
+</script>
+@endpush

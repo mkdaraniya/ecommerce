@@ -12,17 +12,18 @@
     <div class="card-body">
         <div class="table-responsive">
             <table class="table table-admin mb-0">
-                <thead>
-                    <tr>
-                        <th>Product</th>
-                        <th>Customer</th>
-                        <th>Rating</th>
-                        <th>Review</th>
-                        <th>Status</th>
-                        <th>Date</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
+                    <thead>
+                        <tr>
+                            @php $sortBy = request('sort_by', 'created_at'); $sortOrder = request('sort_order', 'desc'); @endphp
+                            <th>Product</th>
+                            <th>Customer</th>
+                            <th><a href="{{ route('admin.reviews.index', array_merge(request()->query(), ['sort_by' => 'rating', 'sort_order' => $sortBy === 'rating' && $sortOrder === 'asc' ? 'desc' : 'asc'])) }}" class="text-decoration-none text-dark">Rating {!! $sortBy === 'rating' ? ($sortOrder === 'asc' ? '▲' : '▼') : '' !!}</a></th>
+                            <th>Review</th>
+                            <th><a href="{{ route('admin.reviews.index', array_merge(request()->query(), ['sort_by' => 'is_approved', 'sort_order' => $sortBy === 'is_approved' && $sortOrder === 'asc' ? 'desc' : 'asc'])) }}" class="text-decoration-none text-dark">Status {!! $sortBy === 'is_approved' ? ($sortOrder === 'asc' ? '▲' : '▼') : '' !!}</a></th>
+                            <th><a href="{{ route('admin.reviews.index', array_merge(request()->query(), ['sort_by' => 'created_at', 'sort_order' => $sortBy === 'created_at' && $sortOrder === 'asc' ? 'desc' : 'asc'])) }}" class="text-decoration-none text-dark">Date {!! $sortBy === 'created_at' ? ($sortOrder === 'asc' ? '▲' : '▼') : '' !!}</a></th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
                 <tbody>
                     @forelse($reviews ?? [] as $review)
                         <tr>

@@ -30,7 +30,8 @@
                 <div class="col-md-2">
                     <select name="vendor" class="form-select form-select-sm">
                         <option value="">All Vendors</option>
-                        @foreach($vendors ?? [] as $v)
+                        @php $vendors = \App\Models\Vendor::active()->verified()->get(); @endphp
+                        @foreach($vendors as $v)
                             <option value="{{ $v->id }}" {{ request('vendor') == $v->id ? 'selected' : '' }}>{{ $v->store_name }}</option>
                         @endforeach
                     </select>
@@ -38,7 +39,8 @@
                 <div class="col-md-2">
                     <select name="category" class="form-select form-select-sm">
                         <option value="">All Categories</option>
-                        @foreach($categories ?? [] as $cat)
+                        @php $categories = \App\Models\Category::active()->get(); @endphp
+                        @foreach($categories as $cat)
                             <option value="{{ $cat->id }}" {{ request('category') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                         @endforeach
                     </select>
@@ -69,7 +71,11 @@
                         @forelse($products ?? [] as $product)
                             <tr>
                                 <td>
-                                    <img src="{{ asset($product->featured_image ?? 'images/placeholder.png') }}" style="width:40px;height:40px;object-fit:cover;" class="rounded">
+                                    @if($product->featured_image)
+                                        <img src="{{ asset($product->featured_image) }}" style="width:40px;height:40px;object-fit:cover;" class="rounded">
+                                    @else
+                                        <div style="width:40px;height:40px;background:#e9ecef;border-radius:0.25rem;display:flex;align-items:center;justify-content:center"><i class="bi bi-image text-muted"></i></div>
+                                    @endif
                                 </td>
                                 <td class="fw-semibold">
                                     <a href="{{ route('admin.products.edit', $product->id) }}" class="text-decoration-none">{{ $product->name }}</a>

@@ -3,56 +3,50 @@
 @section('title', 'Manage Shipping Methods')
 
 @section('content')
-<div class="content-header d-flex justify-content-between align-items-center">
+<div class="content-header d-flex justify-content-between align-items-center mb-3">
     <div>
         <h4 class="fw-bold mb-0">Shipping Methods</h4>
         <small class="text-muted">Manage shipping options</small>
     </div>
-    <a href="{{ route('admin.shipping.create') }}" class="btn btn-primary btn-sm">
+    <button type="button" class="btn btn-primary btn-sm" data-open-modal data-url="{{ route('admin.shipping.create') }}" data-title="Add Shipping Method">
         <i class="bi bi-plus-lg me-1"></i>Add Method
-    </a>
+    </button>
 </div>
 
 <div class="card card-dashboard">
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-admin mb-0">
+            <table class="table table-admin data-table" id="shipping-table" data-url="{{ route('admin.shipping.index') }}">
                 <thead>
                     <tr>
-                        <th>Name</th>
-                        <th>Carrier</th>
-                        <th>Cost</th>
-                        <th>Est. Delivery</th>
-                        <th>Status</th>
-                        <th>Actions</th>
+                        <th data-column="name" data-searchable="true">Name</th>
+                        <th data-column="provider_html">Provider</th>
+                        <th data-column="base_rate_html">Base Rate</th>
+                        <th data-column="estimated_days_html">Est. Delivery</th>
+                        <th data-column="status_html">Status</th>
+                        <th data-column="actions" data-orderable="false" data-searchable="false" style="width:100px;">Actions</th>
                     </tr>
                 </thead>
-                <tbody>
-                    @forelse($methods ?? [] as $method)
-                        <tr>
-                            <td class="fw-semibold">{{ $method->name }}</td>
-                            <td><small>{{ $method->carrier ?? 'N/A' }}</small></td>
-                            <td>{{ number_format($method->cost, 2) }}</td>
-                            <td><small>{{ $method->estimated_days ?? '-' }} days</small></td>
-                            <td>
-                                <span class="badge bg-{{ $method->is_active ? 'success' : 'secondary' }} badge-status">
-                                    {{ $method->is_active ? 'Active' : 'Inactive' }}
-                                </span>
-                            </td>
-                            <td>
-                                <div class="d-flex gap-1">
-                                    <a href="{{ route('admin.shipping.edit', $method->id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
-                                    <button type="button" class="btn btn-sm btn-outline-danger" data-confirm-delete data-url="{{ route('admin.shipping.destroy', $method->id) }}" data-message="Delete this shipping method?"><i class="bi bi-trash"></i></button>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="6" class="text-center py-4 text-muted">No shipping methods found</td></tr>
-                    @endforelse
-                </tbody>
             </table>
         </div>
-        <div class="mt-3">{{ $methods->links() ?? '' }}</div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(function () {
+    if ($.fn.DataTable.isDataTable('#shipping-table')) {
+        $('#shipping-table').DataTable().destroy();
+    }
+    initDataTable('shipping-table', '{{ route('admin.shipping.index') }}', [
+        { data: 'name' },
+        { data: 'provider_html' },
+        { data: 'base_rate_html' },
+        { data: 'estimated_days_html' },
+        { data: 'status_html' },
+        { data: 'actions', orderable: false, searchable: false }
+    ], { order: [[0, 'desc']] });
+});
+</script>
+@endpush

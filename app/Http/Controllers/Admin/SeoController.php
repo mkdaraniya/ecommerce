@@ -19,25 +19,15 @@ class SeoController extends Controller
 
     public function update(Request $request)
     {
-        $request->validate([
-            'seo' => 'required|array',
-            'seo.*.page' => 'required|string',
-            'seo.*.title' => 'nullable|string|max:255',
-            'seo.*.description' => 'nullable|string|max:500',
-            'seo.*.keywords' => 'nullable|string|max:500',
-        ]);
-
-        foreach ($request->seo as $item) {
-            $key = 'seo_' . $item['page'] . '_title';
+        $excluded = ['_token', '_method'];
+        foreach ($request->except($excluded) as $key => $value) {
             Setting::updateOrCreate(
                 ['key' => $key, 'group' => 'seo'],
-                ['value' => json_encode([
-                    'title' => $item['title'] ?? '',
-                    'description' => $item['description'] ?? '',
-                    'keywords' => $item['keywords'] ?? '',
-                    'og_title' => $item['og_title'] ?? '',
-                    'og_description' => $item['og_description'] ?? '',
-                ]), 'type' => 'json', 'is_public' => true]
+                [
+                    'value' => is_array($value) ? json_encode($value) : ($value ?? ''),
+                    'type' => is_array($value) ? 'json' : 'string',
+                    'is_public' => true,
+                ]
             );
         }
 

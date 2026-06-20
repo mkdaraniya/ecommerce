@@ -12,7 +12,7 @@
 
     @if($category->image)
         <section class="category-banner position-relative overflow-hidden" style="max-height:300px;">
-            <img src="{{ asset($category->image) }}" alt="{{ $category->name }}" class="w-100" style="object-fit:cover;max-height:300px;">
+            <img src="{{ imageUrl($category->image, 'category') }}" alt="{{ $category->name }}" class="w-100" style="object-fit:cover;max-height:300px;">
             <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center" style="background:rgba(0,0,0,.4);">
                 <div class="container text-white">
                     <h1 class="fw-bold">{{ $category->name }}</h1>

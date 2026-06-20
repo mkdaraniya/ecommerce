@@ -8,7 +8,7 @@
         <h4 class="fw-bold mb-0">Notifications</h4>
         <small class="text-muted">System notifications and alerts</small>
     </div>
-    <form action="{{ route('admin.notifications.markAllRead') }}" method="POST" class="d-inline">
+    <form action="{{ route('admin.notifications.read-all') }}" method="POST" class="d-inline">
         @csrf
         <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="bi bi-check-all me-1"></i>Mark All Read</button>
     </form>
@@ -29,7 +29,7 @@
                 </div>
                 <div>
                     @if(!$notification->read_at)
-                        <form action="{{ route('admin.notifications.markRead', $notification->id) }}" method="POST" class="d-inline">
+                        <form action="{{ route('admin.notifications.read', $notification->id) }}" method="POST" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-outline-primary" title="Mark as read"><i class="bi bi-check"></i></button>
                         </form>

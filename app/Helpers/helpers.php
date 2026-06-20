@@ -144,6 +144,26 @@ if (!function_exists('generateSKU')) {
     }
 }
 
+if (!function_exists('imageUrl')) {
+    function imageUrl($path, $type = 'product'): string
+    {
+        if ($path) {
+            return asset($path);
+        }
+        $placeholders = [
+            'product' => 'https://placehold.co/400x400/e2e8f0/64748b?text=Product',
+            'category' => 'https://placehold.co/400x400/e2e8f0/64748b?text=Category',
+            'brand' => 'https://placehold.co/200x100/e2e8f0/64748b?text=Brand',
+            'blog' => 'https://placehold.co/800x400/e2e8f0/64748b?text=Blog',
+            'banner' => 'https://placehold.co/1200x400/e2e8f0/64748b?text=Banner',
+            'vendor' => 'https://placehold.co/200x200/e2e8f0/64748b?text=Store',
+            'avatar' => 'https://placehold.co/100x100/e2e8f0/64748b?text=User',
+            'review' => 'https://placehold.co/60x60/e2e8f0/64748b?text=Review',
+        ];
+        return $placeholders[$type] ?? $placeholders['product'];
+    }
+}
+
 if (!function_exists('currencySymbol')) {
     function currencySymbol($code): string
     {

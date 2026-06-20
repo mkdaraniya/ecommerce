@@ -17,19 +17,13 @@ class SettingController extends Controller
 
     public function update(Request $request)
     {
-        $request->validate([
-            'settings' => 'required|array',
-            'settings.*.key' => 'required|string',
-            'settings.*.value' => 'nullable',
-            'settings.*.type' => 'nullable|string|in:string,boolean,integer,float,json,array',
-        ]);
-
-        foreach ($request->settings as $item) {
+        $excluded = ['_token', '_method'];
+        foreach ($request->except($excluded) as $key => $value) {
             Setting::updateOrCreate(
-                ['key' => $item['key']],
+                ['key' => $key],
                 [
-                    'value' => is_array($item['value'] ?? null) ? json_encode($item['value']) : ($item['value'] ?? ''),
-                    'type' => $item['type'] ?? 'string',
+                    'value' => is_array($value) ? json_encode($value) : ($value ?? ''),
+                    'type' => is_array($value) ? 'json' : (is_bool($value) ? 'boolean' : 'string'),
                 ]
             );
         }

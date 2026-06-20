@@ -16,27 +16,26 @@ class UpdateProductStock
             if ($item->product->track_inventory) {
                 $inventory = Inventory::firstOrCreate(
                     ['product_id' => $item->product_id, 'variant_id' => $item->variant_id, 'vendor_id' => $item->vendor_id],
-                    ['quantity' => 0, 'low_stock_threshold' => $item->product->low_stock_threshold ?? 5]
+                    ['stock_qty' => 0, 'low_stock_threshold' => $item->product->low_stock_threshold ?? 5]
                 );
 
-                $beforeQty = $inventory->quantity;
-                $inventory->decrement('quantity', $item->quantity);
-                $inventory->decrement('available_quantity', $item->quantity);
+                $beforeQty = $inventory->stock_qty;
+                $inventory->decrement('stock_qty', $item->quantity);
 
                 InventoryMovement::create([
                     'inventory_id' => $inventory->id,
                     'product_id' => $item->product_id,
                     'variant_id' => $item->variant_id,
-                    'type' => 'outgoing',
-                    'quantity' => $item->quantity,
-                    'before_quantity' => $beforeQty,
-                    'after_quantity' => $inventory->quantity,
+                    'movement_type' => 'outgoing',
+                    'quantity_change' => $item->quantity,
+                    'quantity_before' => $beforeQty,
+                    'quantity_after' => $inventory->stock_qty,
                     'reference_type' => 'order',
                     'reference_id' => $order->id,
-                    'notes' => "Order #{$order->order_number}",
+                    'reason' => "Order #{$order->order_number}",
                 ]);
 
-                $item->product->decrement('stock_quantity', $item->quantity);
+                $item->product->decrement('stock_qty', $item->quantity);
                 $item->product->increment('total_sales', $item->quantity);
             }
         }

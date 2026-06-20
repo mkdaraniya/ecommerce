@@ -13,12 +13,12 @@ class CartService
     public function getCart(): ?Cart
     {
         if (auth()->check()) {
-            return Cart::where('user_id', auth()->id())->with(['items.product.images', 'coupon'])->first();
+            return Cart::where('user_id', auth()->id())->with(['items.product.images', 'items.vendor', 'coupon'])->first();
         }
 
         $sessionId = session('cart_session_id');
         if ($sessionId) {
-            return Cart::where('session_id', $sessionId)->with(['items.product.images', 'coupon'])->first();
+            return Cart::where('session_id', $sessionId)->with(['items.product.images', 'items.vendor', 'coupon'])->first();
         }
 
         return null;
@@ -40,7 +40,7 @@ class CartService
             $cart = Cart::create($data);
         }
 
-        return $cart->load(['items.product.images', 'coupon']);
+        return $cart->load(['items.product.images', 'items.vendor', 'coupon']);
     }
 
     public function recalculate(Cart $cart): void
@@ -62,9 +62,9 @@ class CartService
 
         $cart->update([
             'subtotal' => $subtotal,
-            'discount' => $discount,
-            'shipping' => $shipping,
-            'tax' => $tax,
+            'discount_amount' => $discount,
+            'shipping_total' => $shipping,
+            'tax_total' => $tax,
             'total' => max(0, $subtotal - $discount + $shipping + $tax),
         ]);
     }

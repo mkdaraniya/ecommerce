@@ -31,7 +31,7 @@
                                 @foreach($products as $product)
                                     <td class="text-center">
                                         <a href="{{ route('products.show', $product->slug) }}">
-                                            <img src="{{ asset($product->featured_image ?? 'images/placeholder.png') }}" alt="{{ $product->name }}" style="width:150px;height:150px;object-fit:cover;" class="rounded">
+                                            <img src="{{ imageUrl($product->featured_image, 'product') }}" alt="{{ $product->name }}" style="width:150px;height:150px;object-fit:cover;" class="rounded">
                                         </a>
                                     </td>
                                 @endforeach

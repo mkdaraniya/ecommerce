@@ -14,45 +14,44 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
     <style>
-        :root { --sidebar-width: 260px; }
-        body { font-size: .875rem; overflow-x: hidden; }
-        .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 100; width: var(--sidebar-width); padding: 0; box-shadow: 0 2px 5px rgba(0,0,0,.05); overflow-y: auto; transition: transform .3s ease; }
-        .sidebar .nav-link { font-weight: 500; color: #333; padding: .625rem 1rem; border-radius: .375rem; margin: .125rem .5rem; }
-        .sidebar .nav-link:hover { background: #f0f0f0; }
+        :root { --sidebar-width: 240px; }
+        body { font-size: .85rem; overflow-x: hidden; background: #f5f6fa; }
+        .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 100; width: var(--sidebar-width); padding: 0; overflow-y: auto; transition: transform .3s ease; }
+        .sidebar .nav-link { font-weight: 500; color: #4a5568; padding: .5rem .85rem; border-radius: .375rem; margin: 1px .5rem; font-size: .82rem; width: 100%; }
+        .sidebar .nav-link:hover { background: #edf2f7; color: #1a202c; }
         .sidebar .nav-link.active { color: #0d9488; background: #e6f7f5; }
-        .sidebar .nav-link i { width: 20px; margin-right: 8px; }
-        .sidebar .sub-menu { padding-left: 2.25rem; }
-        .sidebar .nav-section { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: #6c757d; padding: 1rem 1rem .375rem; }
+        .sidebar .nav-link i { width: 18px; margin-right: 6px; font-size: .9rem; }
+        .sidebar .nav-section { font-size: .65rem; text-transform: uppercase; letter-spacing: .08em; color: #a0aec0; padding: .75rem .85rem .25rem; font-weight: 700; }
         .main-content { margin-left: var(--sidebar-width); min-height: 100vh; }
-        .navbar-admin { box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+        .navbar-admin { box-shadow: 0 1px 3px rgba(0,0,0,.04); background: #fff; }
         .sidebar-toggle { display: none; }
-        .stat-card { border: none; border-radius: .75rem; transition: transform .2s; }
-        .stat-card:hover { transform: translateY(-2px); }
         @media (max-width: 767.98px) { .sidebar { transform: translateX(-100%); } .sidebar.show { transform: translateX(0); } .main-content { margin-left: 0; } .sidebar-toggle { display: inline-block; } }
-        .table-admin th { font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; color: #6c757d; }
-        .badge-status { padding: .35em .65em; font-size: .75rem; }
-        .content-header { padding: 1.5rem 0; }
-        .card-dashboard { border: none; border-radius: .75rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-        .dataTables_wrapper .dataTables_processing { background: rgba(255,255,255,.9); border: 1px solid #dee2e6; border-radius: .375rem; box-shadow: 0 2px 8px rgba(0,0,0,.1); padding: 1.5rem; }
+        .content-header { padding: 1.25rem 0 .75rem; }
+        .table-admin th { font-weight: 600; font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: #718096; border-top: none; }
+        .card-dashboard { border: none; border-radius: .625rem; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+        .dataTables_wrapper .dataTables_processing { background: rgba(255,255,255,.95); border: 1px solid #e2e8f0; border-radius: .5rem; box-shadow: 0 4px 12px rgba(0,0,0,.08); padding: 1.5rem; }
         .table > :not(caption) > * > * { vertical-align: middle; }
-        .btn-group-actions .btn { padding: .25rem .5rem; font-size: .8rem; }
-        .modal-lg { max-width: 800px; }
+        .btn-group-actions .btn { padding: .2rem .45rem; font-size: .78rem; }
+        .badge-status { padding: .3em .6em; font-size: .72rem; font-weight: 500; }
+        .modal-lg { max-width: 720px; }
         @media (min-width: 992px) { .modal-xl { max-width: 1140px; } }
+        .btn-primary { background:#0d9488 !important; border-color:#0d9488 !important; color:#fff !important; }
+        .btn-primary:hover { background:#0f766e !important; border-color:#0f766e !important; }
+        .btn-outline-primary { color:#0d9488 !important; border-color:#0d9488 !important; }
+        .btn-outline-primary:hover { background:#0d9488 !important; border-color:#0d9488 !important; color:#fff !important; }
+        .text-primary { color:#0d9488 !important; }
+        .bg-primary { background:#0d9488 !important; }
+        a { color:#0d9488; }
+        a:hover { color:#0f766e; }
     </style>
     @stack('styles')
 </head>
 <body>
-    <div class="d-flex">
+    <div>
         @include('admin.partials.sidebar')
         <div class="main-content d-flex flex-column">
             @include('admin.partials.navbar')
             <div class="container-fluid px-4 py-3">
-                @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">{{ session('success') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-                @endif
-                @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">{{ session('error') }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-                @endif
                 @yield('content')
             </div>
             <footer class="mt-auto px-4 py-3 text-center text-muted small border-top">&copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.</footer>
@@ -70,5 +69,11 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ asset('js/app.js') }}"></script>
     @stack('scripts')
+    @if(session('success'))
+        <script>$(function(){ toastSuccess('{{ session('success') }}'); });</script>
+    @endif
+    @if(session('error'))
+        <script>$(function(){ toastError('{{ session('error') }}'); });</script>
+    @endif
 </body>
 </html>

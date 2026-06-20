@@ -179,19 +179,22 @@ $(function () {
                     modal.find('.modal-body').html(res);
                 } else if (res.html) {
                     modal.find('.modal-body').html(res.html);
-                } else if (res.data || res.success) {
-                    modal.find('.modal-body').html(res.data || res.html);
+                } else if (res.data) {
+                    if (typeof res.data === 'string') {
+                        modal.find('.modal-body').html(res.data);
+                    } else if (res.data.html) {
+                        modal.find('.modal-body').html(res.data.html);
+                    } else {
+                        modal.find('.modal-body').html(JSON.stringify(res.data));
+                    }
                 } else {
                     modal.find('.modal-body').html('<div class="alert alert-danger">Unexpected response format</div>');
                 }
                 if (isForm) {
-                    modal.find('.modal-footer').show();
                     loadDropdowns(modal);
                     if (modal.find('form').length) {
                         modal.find('form').attr('data-is-view', '0');
                     }
-                } else {
-                    modal.find('.modal-footer').hide();
                 }
                 bindTableEvents();
             },
@@ -322,5 +325,18 @@ $(function () {
         if (!date) return '-';
         var d = new Date(date);
         return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    };
+
+    // ==================== GLOBAL CONFIRM DIALOG ====================
+    window.confirmDialog = function (message, title, confirmText) {
+        return Swal.fire({
+            title: title || 'Are you sure?',
+            text: message || 'Proceed with this action?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#0d9488',
+            confirmButtonText: confirmText || 'Yes',
+            cancelButtonText: 'Cancel'
+        });
     };
 });

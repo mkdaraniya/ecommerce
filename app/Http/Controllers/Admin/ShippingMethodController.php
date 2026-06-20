@@ -5,68 +5,108 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ShippingMethod;
 use App\Models\ShippingRate;
+use App\Traits\DataTableTrait;
 use Illuminate\Http\Request;
 
 class ShippingMethodController extends Controller
 {
-    public function index()
+    use DataTableTrait;
+
+    public function index(Request $request)
     {
-        $methods = ShippingMethod::withCount('rates')->latest()->paginate(config('marketplace.pagination.admin_per_page'));
-        return view('admin.shipping.index', compact('methods'));
+        if ($request->ajax()) {
+            return $this->getDataTableData(
+                ShippingMethod::with('rates'),
+                $request,
+                ['id', 'name', 'carrier', 'estimated_delivery_min', 'is_active'],
+                ['name', 'carrier'],
+                function ($method) {
+                    $method->provider_html = $method->carrier ?? '-';
+                    $method->base_rate_html = $method->rates->min('base_rate')
+                        ? '$' . number_format($method->rates->min('base_rate'), 2)
+                        : '-';
+                    $method->estimated_days_html = ($method->estimated_delivery_min ?? '-') . ' - ' . ($method->estimated_delivery_max ?? '-') . ' days';
+                    $method->status_html = $method->is_active
+                        ? '<span class="badge bg-success badge-status">Active</span>'
+                        : '<span class="badge bg-secondary badge-status">Inactive</span>';
+                    $method->actions = '<div class="d-flex gap-1">'
+                        . '<button type="button" class="btn btn-sm btn-outline-primary" data-open-modal data-url="' . route('admin.shipping.edit', $method->id) . '" data-title="Edit Shipping Method"><i class="bi bi-pencil"></i></button>'
+                        . '<button type="button" class="btn btn-sm btn-outline-danger" data-confirm-delete data-url="' . route('admin.shipping.destroy', $method->id) . '" data-table="shipping-table" data-message="Delete this shipping method?"><i class="bi bi-trash"></i></button>'
+                        . '</div>';
+                    return $method;
+                }
+            );
+        }
+
+        return view('admin.shipping.index');
     }
 
     public function create()
     {
-        return view('admin.shipping.form');
+        return $this->tryCatch(function () {
+            $html = view('admin.shipping.form')->render();
+            return $this->successResponse(compact('html'));
+        });
     }
 
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|unique:shipping_methods',
-            'description' => 'nullable|string',
-            'provider' => 'nullable|string|max:255',
-            'estimated_days_min' => 'nullable|integer|min:1',
-            'estimated_days_max' => 'nullable|integer|min:1',
-            'is_active' => 'boolean',
-        ]);
+        return $this->tryCatch(function () use ($request) {
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'slug' => 'nullable|string|max:255|unique:shipping_methods',
+                'description' => 'nullable|string',
+                'carrier' => 'nullable|string|max:255',
+                'cost' => 'nullable|numeric|min:0',
+                'free_shipping_threshold' => 'nullable|numeric|min:0',
+                'estimated_days' => 'nullable|string|max:50',
+                'is_active' => 'boolean',
+            ]);
 
-        ShippingMethod::create($request->all());
+            ShippingMethod::create($request->all());
 
-        return redirect()->route('admin.shipping.index')->with('success', 'Shipping method created successfully');
+            return $this->successResponse(null, 'Shipping method created successfully');
+        });
     }
 
     public function edit($id)
     {
-        $method = ShippingMethod::with('rates')->findOrFail($id);
-        return view('admin.shipping.form', compact('method'));
+        return $this->tryCatch(function () use ($id) {
+            $method = ShippingMethod::with('rates')->findOrFail($id);
+            $html = view('admin.shipping.form', compact('method'))->render();
+            return $this->successResponse(compact('html'));
+        });
     }
 
     public function update(Request $request, $id)
     {
-        $method = ShippingMethod::findOrFail($id);
+        return $this->tryCatch(function () use ($request, $id) {
+            $method = ShippingMethod::findOrFail($id);
 
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|unique:shipping_methods,slug,' . $id,
-            'description' => 'nullable|string',
-            'provider' => 'nullable|string|max:255',
-            'estimated_days_min' => 'nullable|integer|min:1',
-            'estimated_days_max' => 'nullable|integer|min:1',
-            'is_active' => 'boolean',
-        ]);
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'slug' => 'nullable|string|max:255|unique:shipping_methods,slug,' . $id,
+                'description' => 'nullable|string',
+                'carrier' => 'nullable|string|max:255',
+                'cost' => 'nullable|numeric|min:0',
+                'free_shipping_threshold' => 'nullable|numeric|min:0',
+                'estimated_days' => 'nullable|string|max:50',
+                'is_active' => 'boolean',
+            ]);
 
-        $method->update($request->all());
+            $method->update($request->all());
 
-        return redirect()->route('admin.shipping.index')->with('success', 'Shipping method updated successfully');
+            return $this->successResponse(null, 'Shipping method updated successfully');
+        });
     }
 
     public function destroy($id)
     {
-        $method = ShippingMethod::findOrFail($id);
-        $method->rates()->delete();
-        $method->delete();
-        return redirect()->route('admin.shipping.index')->with('success', 'Shipping method deleted successfully');
+        return $this->tryCatch(function () use ($id) {
+            $method = ShippingMethod::findOrFail($id);
+            $method->rates()->delete();
+            $method->delete();
+            return $this->successResponse(null, 'Shipping method deleted successfully');
+        });
     }
 }

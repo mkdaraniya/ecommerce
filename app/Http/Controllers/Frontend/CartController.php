@@ -23,7 +23,12 @@ class CartController extends Controller
     public function index()
     {
         $cart = $this->cartService->getCart();
-        return view('frontend.cart.index', compact('cart'));
+        $cartItems = $cart ? $cart->items : collect();
+        $savedForLater = collect();
+        $subtotal = $cart ? $cart->subtotal : 0;
+        $tax = $cart ? $cart->tax_total : 0;
+        $total = $cart ? $cart->total : 0;
+        return view('frontend.cart.index', compact('cartItems', 'savedForLater', 'subtotal', 'tax', 'total'));
     }
 
     public function add(Request $request)
@@ -51,7 +56,7 @@ class CartController extends Controller
             $existingItem->increment('quantity', $request->quantity);
             $existingItem->update([
                 'subtotal' => $existingItem->quantity * $existingItem->unit_price,
-                'total' => $existingItem->subtotal + $existingItem->tax,
+                'total' => $existingItem->subtotal + $existingItem->tax_total,
             ]);
         } else {
             $unitPrice = $variant ? $variant->price : $product->price;
@@ -69,7 +74,7 @@ class CartController extends Controller
                 'quantity' => $request->quantity,
                 'unit_price' => $unitPrice,
                 'subtotal' => $unitPrice * $request->quantity,
-                'tax' => $tax,
+                'tax_total' => $tax,
                 'total' => ($unitPrice * $request->quantity) + $tax,
             ]);
         }
@@ -95,6 +100,10 @@ class CartController extends Controller
         $item = CartItem::findOrFail($id);
         $item->update(['quantity' => $request->quantity]);
         $this->cartService->recalculate($item->cart);
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Cart updated']);
+        }
 
         return redirect()->route('cart.index')->with('success', 'Cart updated');
     }

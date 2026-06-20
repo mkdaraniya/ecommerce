@@ -9,12 +9,14 @@ class OrderStatus extends Model
 {
     use HasFactory;
 
+    public $timestamps = false;
+
     protected $fillable = [
         'order_id',
-        'status',
-        'previous_status',
-        'notes',
-        'created_by',
+        'new_status',
+        'old_status',
+        'reason',
+        'changed_by',
     ];
 
     public function order()

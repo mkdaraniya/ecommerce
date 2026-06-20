@@ -10,7 +10,7 @@ class ShippingRate extends Model
     use HasFactory;
 
     protected $fillable = [
-        'method_id',
+        'shipping_method_id',
         'name',
         'description',
         'base_rate',
@@ -48,7 +48,7 @@ class ShippingRate extends Model
 
     public function method()
     {
-        return $this->belongsTo(ShippingMethod::class, 'method_id');
+        return $this->belongsTo(ShippingMethod::class);
     }
 
     public function scopeActive($query)

@@ -11,7 +11,10 @@ class ProductController extends Controller
 {
     public function index()
     {
-        $query = Product::active()->visible()->inStock()->with(['images', 'vendor', 'categories']);
+        $query = Product::active()->visible()->inStock()
+            ->with(['images', 'vendor', 'categories'])
+            ->withAvg('reviews as reviews_avg_rating', 'rating')
+            ->withCount('reviews');
 
         if (request()->filled('category')) {
             $query->byCategory(request('category'));
@@ -54,7 +57,7 @@ class ProductController extends Controller
     {
         $product = Product::active()->visible()->where('slug', $slug)
             ->with(['images', 'vendor', 'categories', 'tags', 'attributes.values', 'variants', 'reviews' => function ($q) {
-                $q->approved()->with('user')->latest();
+                $q->approved()->with(['user', 'media'])->latest();
             }])
             ->firstOrFail();
 

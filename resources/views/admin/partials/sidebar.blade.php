@@ -1,8 +1,8 @@
 <nav class="sidebar bg-white border-end d-flex flex-column">
     <div class="sidebar-header d-flex align-items-center p-3 border-bottom">
-        <i class="bi bi-shop fs-4 text-primary me-2"></i>
-        <span class="fw-bold fs-6">{{ config('app.name') }}</span>
-        <span class="badge bg-primary ms-auto">Admin</span>
+        <i class="bi bi-shop fs-4" style="color:#0d9488;"></i>
+        <span class="fw-bold fs-6 ms-2">{{ config('app.name') }}</span>
+        <span class="badge ms-auto" style="background:#0d9488;">Admin</span>
     </div>
 
     <div class="px-3 py-2 text-muted small border-bottom d-flex align-items-center">
@@ -19,7 +19,7 @@
         </button>
     </div>
 
-    <div class="nav flex-column flex-grow-1 overflow-auto py-2">
+    <div class="nav py-2">
         <div class="nav-section">Main</div>
 
         <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}">
@@ -30,6 +30,9 @@
         </a>
         <a class="nav-link {{ request()->routeIs('admin.vendors.*') ? 'active' : '' }}" href="{{ route('admin.vendors.index') }}">
             <i class="bi bi-shop"></i> Vendors
+        </a>
+        <a class="nav-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}" href="{{ route('admin.roles.index') }}">
+            <i class="bi bi-shield-lock"></i> Roles &amp; Permissions
         </a>
 
         <div class="nav-section">Catalog</div>
@@ -76,6 +79,9 @@
         <a class="nav-link {{ request()->routeIs('admin.banners.*') ? 'active' : '' }}" href="{{ route('admin.banners.index') }}">
             <i class="bi bi-images"></i> Banners
         </a>
+        <a class="nav-link {{ request()->routeIs('admin.sliders.*') ? 'active' : '' }}" href="{{ route('admin.sliders.index') }}">
+            <i class="bi bi-sliders"></i> Sliders
+        </a>
         <a class="nav-link {{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">
             <i class="bi bi-star"></i> Reviews
         </a>
@@ -94,10 +100,13 @@
         <a class="nav-link {{ request()->routeIs('admin.activity-logs.*') ? 'active' : '' }}" href="{{ route('admin.activity-logs.index') }}">
             <i class="bi bi-clock-history"></i> Activity Logs
         </a>
+        <a class="nav-link {{ request()->routeIs('admin.seo.*') ? 'active' : '' }}" href="{{ route('admin.seo.index') }}">
+            <i class="bi bi-search"></i> SEO
+        </a>
     </div>
 
     <div class="p-3 border-top mt-auto">
-        <a class="btn btn-outline-secondary btn-sm w-100" href="{{ route('home') }}" target="_blank">
+        <a class="btn btn-sm w-100" style="background:#0d9488;color:#fff;" href="{{ route('home') }}" target="_blank">
             <i class="bi bi-eye me-1"></i> View Store
         </a>
     </div>

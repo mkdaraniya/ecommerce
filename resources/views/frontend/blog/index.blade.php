@@ -19,7 +19,7 @@
                         <div class="col-md-6 col-lg-4">
                             <article class="card border-0 shadow-sm h-100">
                                 <a href="{{ route('blog.show', $post->slug) }}">
-                                    <img src="{{ asset($post->featured_image ?? 'images/blog-placeholder.png') }}"
+                                    <img src="{{ imageUrl($post->featured_image, 'blog') }}"
                                          class="card-img-top" alt="{{ $post->title }}"
                                          style="height:220px;object-fit:cover;">
                                 </a>

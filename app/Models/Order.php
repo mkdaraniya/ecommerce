@@ -5,69 +5,118 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 class Order extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public $incrementing = false;
+    protected $keyType = 'string';
+
+    protected static function boot()
+    {
+        parent::boot();
+        static::creating(function ($order) {
+            if (empty($order->id)) {
+                $order->id = (string) Str::uuid();
+            }
+        });
+    }
+
     protected $fillable = [
         'user_id',
         'vendor_id',
         'order_number',
-        'invoice_number',
         'status',
         'payment_status',
         'shipping_status',
+        'fulfillment_status',
         'subtotal',
-        'discount',
+        'discount_amount',
+        'shipping_total',
         'shipping_cost',
-        'tax',
+        'tax_total',
         'total',
+        'grand_total',
         'paid_amount',
-        'due_amount',
+        'balance_amount',
         'coupon_id',
+        'coupon_code',
         'shipping_method_id',
+        'shipping_method_name',
+        'tax_rate_id',
+        'tax_name',
+        'tax_rate',
         'billing_address',
         'shipping_address',
-        'currency',
+        'currency_code',
         'exchange_rate',
         'notes',
         'staff_notes',
-        'is_guest',
-        'guest_email',
+        'is_gift',
+        'gift_message',
         'ip_address',
         'user_agent',
         'placed_at',
         'confirmed_at',
-        'processing_at',
+        'processed_at',
+        'packed_at',
         'shipped_at',
         'delivered_at',
         'cancelled_at',
-        'refunded_at',
+        'cancelled_reason',
         'returned_at',
+        'refunded_at',
+        'failed_at',
     ];
 
     protected $casts = [
         'subtotal' => 'decimal:2',
-        'discount' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
+        'shipping_total' => 'decimal:2',
         'shipping_cost' => 'decimal:2',
-        'tax' => 'decimal:2',
+        'tax_total' => 'decimal:2',
         'total' => 'decimal:2',
+        'grand_total' => 'decimal:2',
         'paid_amount' => 'decimal:2',
-        'due_amount' => 'decimal:2',
+        'balance_amount' => 'decimal:2',
         'exchange_rate' => 'decimal:6',
+        'tax_rate' => 'decimal:4',
         'billing_address' => 'json',
         'shipping_address' => 'json',
-        'is_guest' => 'boolean',
+        'is_gift' => 'boolean',
         'placed_at' => 'datetime',
         'confirmed_at' => 'datetime',
-        'processing_at' => 'datetime',
+        'processed_at' => 'datetime',
+        'packed_at' => 'datetime',
         'shipped_at' => 'datetime',
         'delivered_at' => 'datetime',
         'cancelled_at' => 'datetime',
         'refunded_at' => 'datetime',
         'returned_at' => 'datetime',
+        'failed_at' => 'datetime',
     ];
+
+    public function getDiscountAttribute()
+    {
+        return $this->discount_amount;
+    }
+
+    public function getTaxAttribute()
+    {
+        return $this->tax_total;
+    }
+
+    public function getShippingCostAttribute()
+    {
+        return $this->shipping_total;
+    }
+
+    public function getCurrencyAttribute()
+    {
+        return $this->currency_code;
+    }
 
     public function user()
     {

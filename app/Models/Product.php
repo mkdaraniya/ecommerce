@@ -140,7 +140,7 @@ class Product extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('status', true);
+        return $query->where('status', 'active');
     }
 
     public function scopeFeatured($query)
@@ -160,7 +160,7 @@ class Product extends Model
 
     public function scopeVisible($query)
     {
-        return $query->where('visibility', true);
+        return $query->where('visibility', 'visible');
     }
 
     public function scopeInStock($query)

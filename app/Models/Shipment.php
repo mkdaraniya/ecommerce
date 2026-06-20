@@ -12,7 +12,7 @@ class Shipment extends Model
     protected $fillable = [
         'order_id',
         'vendor_id',
-        'method_id',
+        'shipping_method_id',
         'tracking_number',
         'carrier',
         'status',
@@ -48,7 +48,7 @@ class Shipment extends Model
 
     public function method()
     {
-        return $this->belongsTo(ShippingMethod::class, 'method_id');
+        return $this->belongsTo(ShippingMethod::class);
     }
 
     public function items()

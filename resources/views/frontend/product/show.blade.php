@@ -25,7 +25,7 @@
             <div class="row g-4">
                 <div class="col-lg-6">
                     <div class="position-relative">
-                        <img src="{{ asset($product->featured_image ?? 'images/placeholder.png') }}"
+                        <img src="{{ imageUrl($product->featured_image, 'product') }}"
                              class="img-fluid rounded-3 w-100" alt="{{ $product->name }}"
                              id="mainProductImage" style="max-height:500px;object-fit:cover;">
                         @if($product->is_featured)
@@ -34,11 +34,11 @@
                     </div>
                     @if($product->images->count() > 0)
                         <div class="d-flex gap-2 mt-3">
-                            <img src="{{ asset($product->featured_image ?? 'images/placeholder.png') }}"
+                            <img src="{{ imageUrl($product->featured_image, 'product') }}"
                                  class="img-thumbnail product-thumb active" style="width:80px;height:80px;object-fit:cover;cursor:pointer;"
                                  onclick="changeImage(this.src)">
                             @foreach($product->images as $image)
-                                <img src="{{ asset($image->path) }}"
+                                <img src="{{ imageUrl($image->path, 'product') }}"
                                      class="img-thumbnail product-thumb" style="width:80px;height:80px;object-fit:cover;cursor:pointer;"
                                      onclick="changeImage(this.src)">
                             @endforeach
@@ -83,7 +83,7 @@
 
                     <hr>
 
-                    <form id="addToCartForm">
+                    <form id="addToCartForm" action="{{ route('cart.add') }}" method="POST">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
 
@@ -222,7 +222,7 @@
                         </div>
                     </div>
                     <hr>
-                    @forelse($product->reviews()->latest()->get() as $review)
+                    @forelse($product->reviews as $review)
                         <div class="d-flex gap-3 mb-4">
                             <div class="flex-shrink-0">
                                 <div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width:50px;height:50px;">
@@ -242,10 +242,10 @@
                                     </div>
                                 </div>
                                 <p class="mb-0 mt-1">{{ $review->comment }}</p>
-                                @if($review->images->count() > 0)
+                                @if($review->media && $review->media->count() > 0)
                                     <div class="d-flex gap-2 mt-2">
-                                        @foreach($review->images as $img)
-                                            <img src="{{ asset($img->path) }}" class="rounded" style="width:60px;height:60px;object-fit:cover;">
+                                        @foreach($review->media as $img)
+                                            <img src="{{ imageUrl($img->path ?? $img->image, 'review') }}" class="rounded" style="width:60px;height:60px;object-fit:cover;">
                                         @endforeach
                                     </div>
                                 @endif
@@ -258,7 +258,7 @@
                     @auth
                         <hr>
                         <h5>Write a Review</h5>
-                        <form action="{{ route('products.show', $product->id ?? 0) }}" method="POST">
+                        <form action="{{ route('review.store', $product->id) }}" method="POST">
                             @csrf
                             <div class="mb-3">
                                 <label class="form-label">Rating</label>
@@ -314,7 +314,7 @@
     @endif
 @endsection
 
-@section('scripts')
+@push('scripts')
     <script>
         function changeImage(src) {
             document.getElementById('mainProductImage').src = src;
@@ -341,7 +341,7 @@
                 });
             } else {
                 navigator.clipboard.writeText(window.location.href);
-                alert('Link copied to clipboard!');
+                toastSuccess('Link copied to clipboard!');
             }
         }
 
@@ -375,4 +375,4 @@
             box-shadow: 0 0 0 2px rgba(13,148,136,.25);
         }
     </style>
-@endsection
+@endpush

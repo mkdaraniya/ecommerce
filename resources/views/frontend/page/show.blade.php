@@ -17,7 +17,7 @@
                         <h1 class="fw-bold mb-4">{{ $page->title }}</h1>
 
                         @if($page->featured_image)
-                            <img src="{{ asset($page->featured_image) }}" alt="{{ $page->title }}" class="img-fluid rounded mb-4 w-100" style="max-height:400px;object-fit:cover;">
+                            <img src="{{ imageUrl($page->featured_image, 'banner') }}" alt="{{ $page->title }}" class="img-fluid rounded mb-4 w-100" style="max-height:400px;object-fit:cover;">
                         @endif
 
                         <div class="ck-content">

@@ -1,58 +1,65 @@
-@extends('layouts.admin')
+@php
+    $action = isset($page) ? route('admin.cms.update', $page->id) : route('admin.cms.store');
+    $method = isset($page) ? 'PUT' : 'POST';
+@endphp
+<form action="{{ $action }}" method="POST" class="ajax-form" data-table="cms-table">
+    @csrf
+    @method($method)
+    <input type="hidden" name="_method" value="{{ $method }}">
 
-@section('title', isset($page) ? 'Edit Page' : 'Create Page')
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label class="form-label">Page Title <span class="text-danger">*</span></label>
+            <input type="text" name="title" class="form-control" value="{{ $page->title ?? '' }}" required>
+        </div>
 
-@section('content')
-<div class="content-header">
-    <h4 class="fw-bold mb-0">{{ isset($page) ? 'Edit Page' : 'Create Page' }}</h4>
-    <small class="text-muted">{{ isset($page) ? 'Update page content' : 'Create a new static page' }}</small>
-</div>
+        <div class="col-md-4">
+            <label class="form-label">Slug</label>
+            <input type="text" name="slug" class="form-control" value="{{ $page->slug ?? '' }}">
+            <small class="text-muted">Leave empty to auto-generate</small>
+        </div>
 
-<div class="card card-dashboard">
-    <div class="card-body">
-        <form method="POST" action="{{ isset($page) ? route('admin.cms.update', $page->id) : route('admin.cms.store') }}">
-            @csrf
-            @if(isset($page))@method('PUT')@endif
+        <div class="col-md-6">
+            <label class="form-label">Meta Title</label>
+            <input type="text" name="meta_title" class="form-control" value="{{ $page->meta_title ?? '' }}">
+        </div>
 
-            <div class="row g-3">
-                <div class="col-md-8">
-                    <label class="form-label">Page Title <span class="text-danger">*</span></label>
-                    <input type="text" name="title" class="form-control @error('title') is-invalid @enderror" value="{{ old('title', $page->title ?? '') }}" required>
-                    @error('title')<span class="invalid-feedback">{{ $message }}</span>@enderror
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label">Slug</label>
-                    <input type="text" name="slug" class="form-control" value="{{ old('slug', $page->slug ?? '') }}" placeholder="Auto-generated if empty">
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">Meta Title</label>
-                    <input type="text" name="meta_title" class="form-control" value="{{ old('meta_title', $page->meta_title ?? '') }}">
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label">Status</label>
-                    <select name="is_active" class="form-select">
-                        <option value="1" {{ (old('is_active', $page->is_active ?? 1) == 1) ? 'selected' : '' }}>Active</option>
-                        <option value="0" {{ (old('is_active', $page->is_active ?? 1) == 0) ? 'selected' : '' }}>Inactive</option>
-                    </select>
-                </div>
-                <div class="col-12">
-                    <label class="form-label">Content <span class="text-danger">*</span></label>
-                    <textarea name="content" class="form-control @error('content') is-invalid @enderror" rows="12">{{ old('content', $page->content ?? '') }}</textarea>
-                    @error('content')<span class="invalid-feedback">{{ $message }}</span>@enderror
-                </div>
-                <div class="col-12">
-                    <label class="form-label">Meta Description</label>
-                    <textarea name="meta_description" class="form-control" rows="2">{{ old('meta_description', $page->meta_description ?? '') }}</textarea>
-                </div>
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select name="is_active" class="form-select">
+                <option value="1" {{ isset($page) && $page->is_active ? 'selected' : '' }}>Active</option>
+                <option value="0" {{ isset($page) && !$page->is_active ? 'selected' : '' }}>Inactive</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Sort Order</label>
+            <input type="number" name="sort_order" class="form-control" value="{{ $page->sort_order ?? 0 }}" min="0">
+        </div>
+
+        <div class="col-12">
+            <label class="form-label">Content <span class="text-danger">*</span></label>
+            <textarea name="content" class="form-control" rows="12">{{ $page->content ?? '' }}</textarea>
+        </div>
+
+        <div class="col-12">
+            <label class="form-label">Meta Description</label>
+            <textarea name="meta_description" class="form-control" rows="2">{{ $page->meta_description ?? '' }}</textarea>
+        </div>
+
+        <div class="col-12">
+            <div class="form-check form-switch">
+                <input type="hidden" name="is_visible_in_menu" value="0">
+                <input type="checkbox" name="is_visible_in_menu" class="form-check-input" value="1" {{ isset($page) && $page->is_visible_in_menu ? 'checked' : '' }}>
+                <label class="form-check-label">Visible in Menu</label>
             </div>
-
-            <div class="mt-4 d-flex gap-2">
-                <button type="submit" class="btn btn-primary px-4">
-                    <i class="bi bi-save me-1"></i>{{ isset($page) ? 'Update Page' : 'Create Page' }}
-                </button>
-                <a href="{{ route('admin.cms.index') }}" class="btn btn-outline-secondary px-4">Cancel</a>
-            </div>
-        </form>
+        </div>
     </div>
-</div>
-@endsection
+
+    <div class="mt-4 text-end">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> {{ isset($page) ? 'Update' : 'Create' }} Page
+        </button>
+    </div>
+</form>

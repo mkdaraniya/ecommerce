@@ -40,7 +40,7 @@
                         </div>
 
                         @if($post->featured_image)
-                            <img src="{{ asset($post->featured_image) }}" alt="{{ $post->title }}"
+                            <img src="{{ imageUrl($post->featured_image, 'blog') }}" alt="{{ $post->title }}"
                                  class="img-fluid rounded-3 w-100 mb-4" style="max-height:500px;object-fit:cover;">
                         @endif
 

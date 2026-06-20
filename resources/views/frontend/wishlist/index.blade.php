@@ -12,15 +12,7 @@
         <div class="container">
             <div class="row">
                 <div class="col-lg-3 mb-4">
-                    <div class="card border-0 shadow-sm">
-                        <div class="list-group list-group-flush">
-                            <a href="{{ route('customer.dashboard') }}" class="list-group-item list-group-item-action">Dashboard</a>
-                            <a href="{{ route('customer.orders.index') }}" class="list-group-item list-group-item-action">My Orders</a>
-                            <a href="{{ route('customer.profile') }}" class="list-group-item list-group-item-action">My Profile</a>
-                            <a href="{{ route('customer.profile') }}" class="list-group-item list-group-item-action">Addresses</a>
-                            <a href="{{ route('customer.wishlist') }}" class="list-group-item list-group-item-action active">Wishlist</a>
-                        </div>
-                    </div>
+                    @include('frontend.account.sidebar')
                 </div>
 
                 <div class="col-lg-9">
@@ -33,7 +25,7 @@
                                     <div class="card border-0 shadow-sm h-100">
                                         <div class="position-relative">
                                             <a href="{{ route('products.show', $item->product->slug) }}">
-                                                <img src="{{ asset($item->product->featured_image ?? 'images/placeholder.png') }}"
+                                                <img src="{{ imageUrl($item->product->featured_image, 'product') }}"
                                                      class="card-img-top" alt="{{ $item->product->name }}"
                                                      style="height:200px;object-fit:cover;">
                                             </a>

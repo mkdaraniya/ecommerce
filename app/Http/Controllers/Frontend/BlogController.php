@@ -29,11 +29,14 @@ class BlogController extends Controller
             ->with(['author', 'categories', 'tags'])
             ->firstOrFail();
 
+        $previous = BlogPost::published()->where('id', '<', $post->id)->latest()->first();
+        $next = BlogPost::published()->where('id', '>', $post->id)->oldest()->first();
+
         $relatedPosts = BlogPost::published()
             ->where('id', '!=', $post->id)
             ->whereHas('categories', fn($q) => $q->where('slug', $post->categories->first()?->slug))
             ->take(3)->get();
 
-        return view('frontend.blog.show', compact('post', 'relatedPosts'));
+        return view('frontend.blog.show', compact('post', 'relatedPosts', 'previous', 'next'));
     }
 }

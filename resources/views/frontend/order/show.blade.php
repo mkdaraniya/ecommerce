@@ -70,7 +70,7 @@
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center gap-2">
-                                                    <img src="{{ asset($item->product->featured_image ?? 'images/placeholder.png') }}" class="rounded" style="width:50px;height:50px;object-fit:cover;">
+                                                    <img src="{{ imageUrl($item->product->featured_image, 'product') }}" class="rounded" style="width:50px;height:50px;object-fit:cover;">
                                                     <div>
                                                         <h6 class="mb-0 small">{{ $item->product->name ?? $item->name }}</h6>
                                                         @if($item->attributes)

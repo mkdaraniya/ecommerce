@@ -5,6 +5,7 @@ namespace App\Observers;
 use App\Models\Order;
 use App\Models\OrderStatus;
 use App\Models\ActivityLog;
+use Illuminate\Support\Str;
 
 class OrderObserver
 {
@@ -19,10 +20,11 @@ class OrderObserver
     {
         OrderStatus::create([
             'order_id' => $order->id,
-            'status' => $order->status ?? 'pending',
-            'previous_status' => null,
-            'notes' => 'Order placed',
-            'created_by' => $order->user_id,
+            'new_status' => $order->status ?? 'pending',
+            'old_status' => null,
+            'reason' => 'Order placed',
+            'changed_by' => $order->user_id,
+            'created_at' => now(),
         ]);
 
         ActivityLog::create([
@@ -40,9 +42,10 @@ class OrderObserver
         if ($order->isDirty('status')) {
             OrderStatus::create([
                 'order_id' => $order->id,
-                'status' => $order->status,
-                'previous_status' => $order->getOriginal('status'),
-                'created_by' => auth()->id(),
+                'new_status' => $order->status,
+                'old_status' => $order->getOriginal('status'),
+                'changed_by' => auth()->id(),
+                'created_at' => now(),
             ]);
         }
     }

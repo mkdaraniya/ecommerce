@@ -104,7 +104,7 @@
                     <div class="text-center mt-4">
                         <p class="text-muted small">
                             <i class="fas fa-store me-1"></i>Want to sell on our marketplace?
-                            <a href="{{ route('register') }}" class="text-decoration-none">Register as a Vendor</a>
+                            <a href="{{ route('vendor.register') }}" class="text-decoration-none">Register as a Vendor</a>
                         </p>
                     </div>
                 </div>

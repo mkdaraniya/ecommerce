@@ -3,54 +3,47 @@
 @section('title', 'Manage CMS Pages')
 
 @section('content')
-<div class="content-header d-flex justify-content-between align-items-center">
+<div class="content-header d-flex justify-content-between align-items-center mb-3">
     <div>
         <h4 class="fw-bold mb-0">CMS Pages</h4>
         <small class="text-muted">Manage static pages</small>
     </div>
-    <a href="{{ route('admin.cms.create') }}" class="btn btn-primary btn-sm">
+    <button type="button" class="btn btn-primary btn-sm" data-open-modal data-url="{{ route('admin.cms.create') }}" data-title="Add Page">
         <i class="bi bi-plus-lg me-1"></i>Add Page
-    </a>
+    </button>
 </div>
 
 <div class="card card-dashboard">
     <div class="card-body">
         <div class="table-responsive">
-            <table class="table table-admin mb-0">
+            <table class="table table-admin data-table" id="cms-table">
                 <thead>
                     <tr>
-                        <th>Title</th>
-                        <th>Slug</th>
-                        <th>Status</th>
-                        <th>Updated</th>
-                        <th>Actions</th>
+                        <th data-column="title" data-searchable="true">Title</th>
+                        <th data-column="slug" data-searchable="true">Slug</th>
+                        <th data-column="is_active">Status</th>
+                        <th data-column="sort_order">Order</th>
+                        <th data-column="updated_at">Updated</th>
+                        <th data-column="actions" data-orderable="false" data-searchable="false" style="width:100px;">Actions</th>
                     </tr>
                 </thead>
-                <tbody>
-                    @forelse($pages ?? [] as $page)
-                        <tr>
-                            <td class="fw-semibold">{{ $page->title }}</td>
-                            <td><small class="text-muted">{{ $page->slug }}</small></td>
-                            <td>
-                                <span class="badge bg-{{ $page->is_active ? 'success' : 'secondary' }} badge-status">
-                                    {{ $page->is_active ? 'Active' : 'Inactive' }}
-                                </span>
-                            </td>
-                            <td><small>{{ $page->updated_at->format('M d, Y') }}</small></td>
-                            <td>
-                                <div class="d-flex gap-1">
-                                    <a href="{{ route('admin.cms.edit', $page->id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
-                                    <button type="button" class="btn btn-sm btn-outline-danger" data-confirm-delete data-url="{{ route('admin.cms.destroy', $page->id) }}" data-message="Delete this page?"><i class="bi bi-trash"></i></button>
-                                </div>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="text-center py-4 text-muted">No pages found</td></tr>
-                    @endforelse
-                </tbody>
             </table>
         </div>
-        <div class="mt-3">{{ $pages->links() ?? '' }}</div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(function () {
+    initDataTable('cms-table', '{{ route('admin.cms.index') }}', [
+        { data: 'title' },
+        { data: 'slug' },
+        { data: 'is_active' },
+        { data: 'sort_order', defaultContent: '0' },
+        { data: 'updated_at', defaultContent: '-' },
+        { data: 'actions', orderable: false, searchable: false }
+    ]);
+});
+</script>
+@endpush

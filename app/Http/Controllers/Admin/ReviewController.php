@@ -4,16 +4,25 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Review;
+use Illuminate\Http\Request;
 
 class ReviewController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $reviews = Review::with(['user', 'product', 'vendor'])
-            ->when(request('status') === 'pending', fn($q) => $q->pending())
-            ->when(request('status') === 'approved', fn($q) => $q->approved())
-            ->latest()
-            ->paginate(config('marketplace.pagination.admin_per_page'));
+        $query = Review::with(['user', 'product', 'vendor'])
+            ->when($request->status === 'pending', fn($q) => $q->pending())
+            ->when($request->status === 'approved', fn($q) => $q->approved());
+
+        $sortBy = $request->get('sort_by', 'created_at');
+        $sortOrder = $request->get('sort_order', 'desc');
+        $allowedSorts = ['rating', 'is_approved', 'created_at'];
+
+        if (in_array($sortBy, $allowedSorts)) {
+            $query->orderBy($sortBy, $sortOrder === 'asc' ? 'asc' : 'desc');
+        }
+
+        $reviews = $query->paginate(config('marketplace.pagination.admin_per_page'));
 
         return view('admin.reviews.index', compact('reviews'));
     }

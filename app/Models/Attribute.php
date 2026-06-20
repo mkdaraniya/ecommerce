@@ -33,7 +33,7 @@ class Attribute extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('status', true);
+        return $query->where('status', 'active');
     }
 
     public function scopeGlobal($query)
