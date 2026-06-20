@@ -27,7 +27,7 @@ class VendorController extends Controller
     public function create()
     {
         $users = User::whereDoesntHave('vendor')->get();
-        return view('admin.vendors.create', compact('users'));
+        return view('admin.vendors.form', compact('users'));
     }
 
     public function store(Request $request)
@@ -48,7 +48,7 @@ class VendorController extends Controller
     public function edit($id)
     {
         $vendor = Vendor::findOrFail($id);
-        return view('admin.vendors.edit', compact('vendor'));
+        return view('admin.vendors.form', compact('vendor'));
     }
 
     public function update(Request $request, $id)

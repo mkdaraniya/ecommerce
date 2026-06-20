@@ -17,7 +17,7 @@
                                 <p class="text-muted">Join our marketplace today</p>
                             </div>
 
-                            <form method="POST" action="{{ route('frontend.register.post') }}">
+                            <form method="POST" action="{{ route('register.post') }}">
                                 @csrf
 
                                 <div class="row g-3">
@@ -96,7 +96,7 @@
                             <hr class="my-4">
                             <p class="text-center mb-0">
                                 Already have an account?
-                                <a href="{{ route('frontend.login') }}" class="fw-semibold text-decoration-none">Sign In</a>
+                                <a href="{{ route('login') }}" class="fw-semibold text-decoration-none">Sign In</a>
                             </p>
                         </div>
                     </div>
@@ -104,7 +104,7 @@
                     <div class="text-center mt-4">
                         <p class="text-muted small">
                             <i class="fas fa-store me-1"></i>Want to sell on our marketplace?
-                            <a href="{{ route('vendor.register') }}" class="text-decoration-none">Register as a Vendor</a>
+                            <a href="{{ route('register') }}" class="text-decoration-none">Register as a Vendor</a>
                         </p>
                     </div>
                 </div>

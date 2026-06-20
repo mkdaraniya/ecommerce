@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-md navbar-light bg-white border-bottom shadow-sm sticky-top">
+<nav class="navbar navbar-expand-md navbar-light bg-white border-bottom shadow-sm">
     <div class="container">
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar">
             <span class="navbar-toggler-icon"></span>
@@ -48,14 +48,8 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('brands.*') ? 'active' : '' }}" href="#">
+                    <a class="nav-link {{ request()->routeIs('brands.*') ? 'active' : '' }}" href="{{ route('products.index') }}">
                         <i class="fas fa-tag"></i> Brands
-                    </a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('vendors.*') ? 'active' : '' }}" href="#">
-                        <i class="fas fa-handshake"></i> Vendors
                     </a>
                 </li>
 
@@ -64,22 +58,6 @@
                         <i class="fas fa-blog"></i> Blog
                     </a>
                 </li>
-
-                @php
-                    $pages = \App\Models\Page::where('status', 'published')->get();
-                @endphp
-                @if($pages->count() > 0)
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="pagesDropdown" role="button" data-bs-toggle="dropdown">
-                            <i class="fas fa-file"></i> Pages
-                        </a>
-                        <ul class="dropdown-menu">
-                            @foreach($pages as $page)
-                                <li><a class="dropdown-item" href="{{ route('pages.show', $page->slug) }}">{{ $page->title }}</a></li>
-                            @endforeach
-                        </ul>
-                    </li>
-                @endif
 
                 <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('contact*') ? 'active' : '' }}" href="{{ route('contact') }}">

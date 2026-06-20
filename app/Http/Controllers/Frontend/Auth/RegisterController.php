@@ -16,7 +16,7 @@ class RegisterController extends Controller
         if (auth()->check()) {
             return redirect()->route('home');
         }
-        return view('frontend.pages.auth.register');
+        return view('frontend.auth.register');
     }
 
     public function register(Request $request)

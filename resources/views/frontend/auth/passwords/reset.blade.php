@@ -4,7 +4,7 @@
 
 @section('content')
     @include('frontend.partials.breadcrumb', ['items' => [
-        ['label' => 'Login', 'url' => route('frontend.login')],
+        ['label' => 'Login', 'url' => route('login')],
         ['label' => 'Reset Password']
     ]])
 
@@ -20,7 +20,7 @@
                                 <p class="text-muted">Enter your new password</p>
                             </div>
 
-                            <form method="POST" action="{{ route('frontend.password.reset.post') }}">
+                            <form method="POST" action="{{ route('password.update') }}">
                                 @csrf
                                 <input type="hidden" name="token" value="{{ $token }}">
 

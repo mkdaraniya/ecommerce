@@ -18,7 +18,7 @@ class PermissionController extends Controller
     public function create()
     {
         $modules = Permission::distinct()->pluck('module')->filter()->values();
-        return view('admin.permissions.create', compact('modules'));
+        return view('admin.permissions.form', compact('modules'));
     }
 
     public function store(Request $request)
@@ -43,7 +43,7 @@ class PermissionController extends Controller
     {
         $permission = Permission::findOrFail($id);
         $modules = Permission::distinct()->pluck('module')->filter()->values();
-        return view('admin.permissions.edit', compact('permission', 'modules'));
+        return view('admin.permissions.form', compact('permission', 'modules'));
     }
 
     public function update(Request $request, $id)

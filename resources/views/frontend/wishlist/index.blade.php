@@ -52,7 +52,7 @@
                                                 </a>
                                             </h6>
                                             <div class="mb-2">
-                                                <span class="fw-bold text-primary">{{ number_format($item->product->selling_price, 2) }} {{ config('settings.currency', 'USD') }}</span>
+                                                <span class="fw-bold text-primary">{{ number_format($item->product->price, 2) }} {{ config('settings.currency', 'USD') }}</span>
                                                 @if($item->product->compare_price)
                                                     <span class="text-muted text-decoration-line-through small ms-1">{{ number_format($item->product->compare_price, 2) }} {{ config('settings.currency', 'USD') }}</span>
                                                 @endif

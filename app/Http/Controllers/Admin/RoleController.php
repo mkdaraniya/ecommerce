@@ -19,7 +19,7 @@ class RoleController extends Controller
     public function create()
     {
         $permissions = Permission::all()->groupBy('module');
-        return view('admin.roles.create', compact('permissions'));
+        return view('admin.roles.form', compact('permissions'));
     }
 
     public function store(Request $request)
@@ -49,7 +49,7 @@ class RoleController extends Controller
     {
         $role = Role::with('permissions')->findOrFail($id);
         $permissions = Permission::all()->groupBy('module');
-        return view('admin.roles.edit', compact('role', 'permissions'));
+        return view('admin.roles.form', compact('role', 'permissions'));
     }
 
     public function update(Request $request, $id)

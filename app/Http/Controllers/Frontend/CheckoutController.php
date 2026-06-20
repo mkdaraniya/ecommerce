@@ -29,7 +29,7 @@ class CheckoutController extends Controller
         $addresses = $user ? $user->addresses : collect();
         $shippingMethods = \App\Models\ShippingMethod::active()->with('rates')->get();
 
-        return view('pages.checkout', compact('cart', 'addresses', 'shippingMethods'));
+        return view('frontend.checkout.index', compact('cart', 'addresses', 'shippingMethods'));
     }
 
     public function process(Request $request)
@@ -53,11 +53,11 @@ class CheckoutController extends Controller
     public function success($orderId)
     {
         $order = \App\Models\Order::with(['items', 'payments'])->findOrFail($orderId);
-        return view('pages.checkout-success', compact('order'));
+        return view('frontend.checkout.success', compact('order'));
     }
 
     public function cancel()
     {
-        return view('frontend.pages.checkout-cancel');
+        return view('frontend.checkout.index');
     }
 }

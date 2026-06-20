@@ -10,7 +10,7 @@ class SendWelcomeEmail
 {
     public function handle(UserRegistered $event): void
     {
-        Mail::to($event->user->email)
-            ->send(new WelcomeMail($event->user));
+        // Mail::to($event->user->email)
+        //     ->send(new WelcomeMail($event->user));
     }
 }

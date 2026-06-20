@@ -10,9 +10,9 @@ class BlogController extends Controller
 {
     public function index()
     {
-        $posts = BlogPost::published()->with(['author', 'category', 'tags'])
+        $posts = BlogPost::published()->with(['author', 'categories', 'tags'])
             ->when(request('category'), function ($q, $slug) {
-                $q->whereHas('category', fn($q) => $q->where('slug', $slug));
+                $q->whereHas('categories', fn($q) => $q->where('slug', $slug));
             })
             ->latest('published_at')
             ->paginate(config('marketplace.pagination.per_page'));
@@ -20,20 +20,20 @@ class BlogController extends Controller
         $categories = BlogCategory::active()->withCount(['posts' => fn($q) => $q->published()])->get();
         $featuredPosts = BlogPost::published()->featured()->take(3)->get();
 
-        return view('pages.blog', compact('posts', 'categories', 'featuredPosts'));
+        return view('frontend.blog.index', compact('posts', 'categories', 'featuredPosts'));
     }
 
     public function show($slug)
     {
         $post = BlogPost::published()->where('slug', $slug)
-            ->with(['author', 'category', 'tags'])
+            ->with(['author', 'categories', 'tags'])
             ->firstOrFail();
 
         $relatedPosts = BlogPost::published()
             ->where('id', '!=', $post->id)
-            ->where('category_id', $post->category_id)
+            ->whereHas('categories', fn($q) => $q->where('slug', $post->categories->first()?->slug))
             ->take(3)->get();
 
-        return view('pages.blog-post', compact('post', 'relatedPosts'));
+        return view('frontend.blog.show', compact('post', 'relatedPosts'));
     }
 }

@@ -79,7 +79,7 @@
                             </div>
                             <div>
                                 @if($next)
-                                    <a href="{{ route('frontend.blog.show', $next->slug) }}" class="text-decoration-none">
+                                    <a href="{{ route('blog.show', $next->slug) }}" class="text-decoration-none">
                                         Next: {{ $next->title }} <i class="fas fa-arrow-right me-1"></i>
                                     </a>
                                 @endif
@@ -114,7 +114,7 @@
         .blog-content ul, .blog-content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
         .blog-content img { max-width: 100%; height: auto; border-radius: .375rem; margin: 1rem 0; }
         .blog-content blockquote {
-            border-left: 4px solid #0d6efd;
+            border-left: 4px solid #0d9488;
             padding: 1rem 1.5rem;
             margin: 1.5rem 0;
             background: #f8f9fa;

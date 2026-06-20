@@ -14,7 +14,7 @@ class LoginController extends Controller
         if (auth()->check()) {
             return redirect()->route('home');
         }
-        return view('frontend.pages.auth.login');
+        return view('frontend.auth.login');
     }
 
     public function login(Request $request)

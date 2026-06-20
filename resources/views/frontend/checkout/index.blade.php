@@ -4,7 +4,7 @@
 
 @section('content')
     @include('frontend.partials.breadcrumb', ['items' => [
-        ['label' => 'Cart', 'url' => route('frontend.cart.index')],
+        ['label' => 'Cart', 'url' => route('cart.index')],
         ['label' => 'Checkout']
     ]])
 
@@ -12,7 +12,7 @@
         <div class="container">
             <h3 class="fw-bold mb-4">Checkout</h3>
 
-            <form action="{{ route('frontend.checkout.place-order') }}" method="POST" id="checkoutForm">
+            <form action="{{ route('checkout.process') }}" method="POST" id="checkoutForm">
                 @csrf
                 <div class="row g-4">
                     <div class="col-lg-8">

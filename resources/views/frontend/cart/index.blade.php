@@ -157,7 +157,7 @@
                                         <td class="text-end pe-0 fw-bold fs-5 text-primary">{{ number_format(Cart::instance('default')->total(), 2) }} {{ config('settings.currency', 'USD') }}</td>
                                     </tr>
                                 </table>
-                                <a href="{{ route('frontend.checkout.index') }}" class="btn btn-primary w-100 btn-lg mt-3">
+                                <a href="{{ route('checkout.index') }}" class="btn btn-primary w-100 btn-lg mt-3">
                                     <i class="fas fa-lock me-2"></i>Proceed to Checkout
                                 </a>
                             </div>

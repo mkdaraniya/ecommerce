@@ -47,7 +47,7 @@ class ProductController extends Controller
         $categories = Category::active()->root()->with('children')->get();
         $brands = Brand::active()->get();
 
-        return view('frontend.pages.products', compact('products', 'categories', 'brands'));
+        return view('frontend.product.index', compact('products', 'categories', 'brands'));
     }
 
     public function show($slug)
@@ -64,7 +64,7 @@ class ProductController extends Controller
             ->with(['images'])
             ->take(6)->get();
 
-        return view('frontend.pages.product-detail', compact('product', 'relatedProducts'));
+        return view('frontend.product.show', compact('product', 'relatedProducts'));
     }
 
     public function getQuickView($id)

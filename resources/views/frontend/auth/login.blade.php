@@ -17,7 +17,7 @@
                                 <p class="text-muted">Sign in to your account</p>
                             </div>
 
-                            <form method="POST" action="{{ route('frontend.login.post') }}">
+                            <form method="POST" action="{{ route('login.post') }}">
                                 @csrf
 
                                 <div class="mb-3">
@@ -47,7 +47,7 @@
                                         <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
                                         <label class="form-check-label" for="remember">Remember Me</label>
                                     </div>
-                                    <a href="{{ route('frontend.password.email') }}" class="text-decoration-none small">Forgot Password?</a>
+                                    <a href="{{ route('password.email') }}" class="text-decoration-none small">Forgot Password?</a>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary w-100 btn-lg">
@@ -74,7 +74,7 @@
 
                             <p class="text-center mb-0">
                                 Don't have an account?
-                                <a href="{{ route('frontend.register') }}" class="fw-semibold text-decoration-none">Create one</a>
+                                <a href="{{ route('register') }}" class="fw-semibold text-decoration-none">Create one</a>
                             </p>
                         </div>
                     </div>

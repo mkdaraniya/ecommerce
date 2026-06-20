@@ -82,6 +82,9 @@ Route::get('/products', [ProductController::class, 'index'])->name('products.ind
 Route::get('/product/{slug}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/product/quick-view/{id}', [ProductController::class, 'getQuickView'])->name('products.quick-view');
 
+Route::get('/vendors', function () {
+    return redirect()->route('products.index');
+})->name('vendors.index');
 Route::get('/shop/{slug}', [VendorController::class, 'show'])->name('vendors.show');
 
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
@@ -118,9 +121,9 @@ Route::post('/contact', [ContactController::class, 'submit'])->name('contact.sub
 */
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login']);
+    Route::post('/login', [LoginController::class, 'login'])->name('login.post');
     Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register']);
+    Route::post('/register', [RegisterController::class, 'register'])->name('register.post');
     Route::get('/password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
     Route::post('/password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
     Route::get('/password/reset/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
@@ -155,6 +158,12 @@ Route::middleware(['auth'])->prefix('account')->name('customer.')->group(functio
 Route::middleware(['auth', 'is.admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    Route::get('search', function () {
+        return redirect()->route('admin.dashboard');
+    })->name('search');
+
+    Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 
     Route::resource('users', AdminUserController::class);
     Route::resource('vendors', AdminVendorController::class);
@@ -212,6 +221,9 @@ Route::middleware(['auth', 'is.admin'])->prefix('admin')->name('admin.')->group(
     Route::get('activity-logs', [AdminActivityLogController::class, 'index'])->name('activity-logs.index');
     Route::get('activity-logs/{id}', [AdminActivityLogController::class, 'show'])->name('activity-logs.show');
 
+    Route::get('reports', function () {
+        return redirect()->route('admin.reports.sales');
+    })->name('reports.index');
     Route::get('reports/sales', [AdminReportController::class, 'sales'])->name('reports.sales');
     Route::get('reports/products', [AdminReportController::class, 'products'])->name('reports.products');
     Route::get('reports/vendors', [AdminReportController::class, 'vendors'])->name('reports.vendors');
@@ -232,6 +244,8 @@ Route::middleware(['auth', 'is.admin'])->prefix('admin')->name('admin.')->group(
 Route::middleware(['auth', 'is.vendor', 'vendor.active'])->prefix('vendor')->name('vendor.')->group(function () {
     Route::get('/', [VendorDashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard', [VendorDashboardController::class, 'index'])->name('dashboard');
+
+    Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 
     Route::get('/profile', [VendorProfileController::class, 'edit'])->name('profile.edit');
     Route::post('/profile', [VendorProfileController::class, 'update'])->name('profile.update');

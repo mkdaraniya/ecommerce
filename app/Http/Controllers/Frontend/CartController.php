@@ -23,7 +23,7 @@ class CartController extends Controller
     public function index()
     {
         $cart = $this->cartService->getCart();
-        return view('pages.cart', compact('cart'));
+        return view('frontend.cart.index', compact('cart'));
     }
 
     public function add(Request $request)

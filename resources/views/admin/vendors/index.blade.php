@@ -79,12 +79,9 @@
                                                     <i class="bi bi-check-lg"></i>
                                                 </button>
                                             </form>
-                                            <form action="{{ route('admin.vendors.reject', $vendor->id) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Reject" onclick="return confirm('Reject this vendor?')">
-                                                    <i class="bi bi-x-lg"></i>
-                                                </button>
-                                            </form>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" title="Reject" data-confirm-action data-url="{{ route('admin.vendors.reject', $vendor->id) }}" data-method="POST" data-message="Reject this vendor?">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
                                         @endif
                                     </div>
                                 </td>

@@ -21,7 +21,7 @@ class CouponController extends Controller
     {
         $products = Product::active()->get();
         $categories = Category::active()->get();
-        return view('admin.coupons.create', compact('products', 'categories'));
+        return view('admin.coupons.form', compact('products', 'categories'));
     }
 
     public function store(Request $request)
@@ -63,7 +63,7 @@ class CouponController extends Controller
         $coupon = Coupon::with(['products', 'categories'])->findOrFail($id);
         $products = Product::active()->get();
         $categories = Category::active()->get();
-        return view('admin.coupons.edit', compact('coupon', 'products', 'categories'));
+        return view('admin.coupons.form', compact('coupon', 'products', 'categories'));
     }
 
     public function update(Request $request, $id)

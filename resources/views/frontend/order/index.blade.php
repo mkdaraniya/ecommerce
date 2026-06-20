@@ -4,7 +4,7 @@
 
 @section('content')
     @include('frontend.partials.breadcrumb', ['items' => [
-        ['label' => 'My Account', 'url' => route('account.dashboard')],
+        ['label' => 'My Account', 'url' => route('customer.dashboard')],
         ['label' => 'Orders']
     ]])
 
@@ -15,11 +15,11 @@
                     <div class="card border-0 shadow-sm">
                         <div class="card-body p-0">
                             <div class="list-group list-group-flush">
-                                <a href="{{ route('account.dashboard') }}" class="list-group-item list-group-item-action">Dashboard</a>
-                                <a href="{{ route('order.index') }}" class="list-group-item list-group-item-action active">My Orders</a>
-                                <a href="{{ route('account.profile') }}" class="list-group-item list-group-item-action">My Profile</a>
-                                <a href="{{ route('account.addresses') }}" class="list-group-item list-group-item-action">Addresses</a>
-                                <a href="{{ route('wishlist.index') }}" class="list-group-item list-group-item-action">Wishlist</a>
+                                <a href="{{ route('customer.dashboard') }}" class="list-group-item list-group-item-action">Dashboard</a>
+                                <a href="{{ route('customer.orders.index') }}" class="list-group-item list-group-item-action active">My Orders</a>
+                                <a href="{{ route('customer.profile') }}" class="list-group-item list-group-item-action">My Profile</a>
+                                <a href="{{ route('customer.profile') }}" class="list-group-item list-group-item-action">Addresses</a>
+                                <a href="{{ route('customer.wishlist') }}" class="list-group-item list-group-item-action">Wishlist</a>
                                 <a href="{{ route('compare.index') }}" class="list-group-item list-group-item-action">Compare</a>
                             </div>
                         </div>
@@ -67,7 +67,7 @@
                                             </span>
                                         </div>
                                         <div class="col-md-1 text-end">
-                                            <a href="{{ route('order.show', $order->id) }}" class="btn btn-sm btn-outline-primary">
+                                            <a href="{{ route('customer.orders.show', $order->id) }}" class="btn btn-sm btn-outline-primary">
                                                 <i class="fas fa-eye"></i>
                                             </a>
                                         </div>

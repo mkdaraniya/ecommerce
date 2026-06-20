@@ -16,7 +16,7 @@ class CurrencyController extends Controller
 
     public function create()
     {
-        return view('admin.currencies.create');
+        return view('admin.currencies.form');
     }
 
     public function store(Request $request)
@@ -39,7 +39,7 @@ class CurrencyController extends Controller
     public function edit($id)
     {
         $currency = Currency::findOrFail($id);
-        return view('admin.currencies.edit', compact('currency'));
+        return view('admin.currencies.form', compact('currency'));
     }
 
     public function update(Request $request, $id)

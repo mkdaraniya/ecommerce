@@ -4,7 +4,7 @@
 
 @section('content')
     @include('frontend.partials.breadcrumb', ['items' => [
-        ['label' => 'My Orders', 'url' => route('frontend.order.index')],
+        ['label' => 'My Orders', 'url' => route('customer.orders.index')],
         ['label' => 'Order #'.$order->order_number]
     ]])
 
@@ -13,7 +13,7 @@
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h4 class="fw-bold mb-0">Order #{{ $order->order_number }}</h4>
                 <div>
-                    <a href="{{ route('order.invoice', $order->id) }}" class="btn btn-outline-primary btn-sm">
+                    <a href="{{ route('customer.orders.index', $order->id) }}" class="btn btn-outline-primary btn-sm">
                         <i class="fas fa-download me-1"></i>Download Invoice
                     </a>
                 </div>
@@ -42,7 +42,7 @@
                                 <small class="d-block mt-1 text-uppercase fw-semibold">{{ $status }}</small>
                             </div>
                             @if(!$loop->last)
-                                <div class="align-self-center flex-grow-1" style="height:2px;background:{{ $index < $currentStatus && !$cancelled ? '#0d6efd' : '#dee2e6' }};margin:0 -1px;"></div>
+                                <div class="align-self-center flex-grow-1" style="height:2px;background:{{ $index < $currentStatus && !$cancelled ? '#0d9488' : '#dee2e6' }};margin:0 -1px;"></div>
                             @endif
                         @endforeach
                     </div>
@@ -142,12 +142,9 @@
                     </div>
 
                     @if($order->status === 'pending' || $order->status === 'processing')
-                        <form action="{{ route('order.cancel', $order->id) }}" method="POST">
-                            @csrf
-                            <button type="submit" class="btn btn-outline-danger w-100" onclick="return confirm('Are you sure you want to cancel this order?')">
-                                <i class="fas fa-times me-2"></i>Cancel Order
-                            </button>
-                        </form>
+                        <button type="button" class="btn btn-outline-danger w-100" data-confirm-action data-url="{{ route('customer.orders.cancel', $order->id) }}" data-method="POST" data-message="Are you sure you want to cancel this order?">
+                            <i class="fas fa-times me-2"></i>Cancel Order
+                        </button>
                     @endif
                 </div>
             </div>

@@ -19,7 +19,7 @@
             padding: 20px;
         }
         .header {
-            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            background: linear-gradient(135deg, #0d9488, #0f766e);
             padding: 30px;
             text-align: center;
             border-radius: 8px 8px 0 0;
@@ -38,14 +38,14 @@
         .button {
             display: inline-block;
             padding: 12px 24px;
-            background-color: #4f46e5;
+            background-color: #0d9488;
             color: #ffffff !important;
             text-decoration: none;
             border-radius: 6px;
             font-weight: 600;
         }
         .button:hover {
-            background-color: #4338ca;
+            background-color: #0f766e;
         }
         .footer {
             text-align: center;

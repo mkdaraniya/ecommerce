@@ -90,7 +90,7 @@
                                         @forelse($vendor->products as $product)
                                             <tr>
                                                 <td>{{ $product->name }}</td>
-                                                <td>{{ number_format($product->selling_price, 2) }}</td>
+                                                <td>{{ number_format($product->price, 2) }}</td>
                                                 <td>{{ $product->stock }}</td>
                                                 <td><span class="badge bg-{{ $product->status === 'active' ? 'success' : 'secondary' }}">{{ ucfirst($product->status) }}</span></td>
                                             </tr>

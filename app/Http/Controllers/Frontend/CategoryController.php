@@ -14,7 +14,7 @@ class CategoryController extends Controller
             $q->active()->orderBy('sort_order');
         }])->orderBy('sort_order')->paginate(20);
 
-        return view('pages.categories', compact('categories'));
+        return view('frontend.product.index', compact('categories'));
     }
 
     public function show($slug)
@@ -45,6 +45,6 @@ class CategoryController extends Controller
 
         $products = $query->paginate(config('marketplace.pagination.per_page'));
 
-        return view('pages.category', compact('category', 'products'));
+        return view('frontend.category.show', compact('category', 'products'));
     }
 }

@@ -20,13 +20,13 @@ class AccountController extends Controller
             $q->with('product.images')->latest()->take(4);
         }, 'addresses']);
 
-        return view('pages.dashboard', compact('user'));
+        return view('frontend.account.dashboard', compact('user'));
     }
 
     public function profile()
     {
         $user = auth()->user();
-        return view('pages.profile', compact('user'));
+        return view('frontend.account.profile', compact('user'));
     }
 
     public function updateProfile(Request $request)

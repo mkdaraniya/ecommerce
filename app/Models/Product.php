@@ -221,6 +221,11 @@ class Product extends Model
         return $this->stock_qty;
     }
 
+    public function getStockAttribute()
+    {
+        return $this->stock_qty;
+    }
+
     public function setStockQuantityAttribute($value)
     {
         $this->attributes['stock_qty'] = $value;

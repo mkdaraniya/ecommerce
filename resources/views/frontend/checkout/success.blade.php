@@ -4,8 +4,8 @@
 
 @section('content')
     @include('frontend.partials.breadcrumb', ['items' => [
-        ['label' => 'Cart', 'url' => route('frontend.cart.index')],
-        ['label' => 'Checkout', 'url' => route('frontend.checkout.index')],
+        ['label' => 'Cart', 'url' => route('cart.index')],
+        ['label' => 'Checkout', 'url' => route('checkout.index')],
         ['label' => 'Success']
     ]])
 
@@ -107,7 +107,7 @@
                             A confirmation email has been sent to <strong>{{ $order->shipping_email ?? auth()->user()->email ?? 'your email' }}</strong>
                         </p>
                         <div class="d-flex justify-content-center gap-3">
-                            <a href="{{ route('frontend.order.show', $order->id) }}" class="btn btn-primary btn-lg px-4">
+                            <a href="{{ route('customer.orders.show', $order->id) }}" class="btn btn-primary btn-lg px-4">
                                 <i class="fas fa-eye me-2"></i>View Order
                             </a>
                             <a href="{{ route('products.index') }}" class="btn btn-outline-primary btn-lg px-4">

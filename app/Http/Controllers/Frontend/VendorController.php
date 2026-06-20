@@ -19,6 +19,6 @@ class VendorController extends Controller
             ->latest()
             ->paginate(config('marketplace.pagination.per_page'));
 
-        return view('frontend.pages.vendor-store', compact('vendor', 'products'));
+        return view('frontend.vendor.show', compact('vendor', 'products'));
     }
 }

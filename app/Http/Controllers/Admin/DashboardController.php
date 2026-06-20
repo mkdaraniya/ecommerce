@@ -34,6 +34,6 @@ class DashboardController extends Controller
             ->orderBy('month', 'desc')
             ->get();
 
-        return view('admin.dashboard', compact('stats', 'recentOrders', 'monthlyRevenue'));
+        return view('admin.dashboard.index', compact('stats', 'recentOrders', 'monthlyRevenue'));
     }
 }

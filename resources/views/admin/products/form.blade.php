@@ -80,10 +80,10 @@
                                 <label class="form-label">Selling Price</label>
                                 <div class="input-group">
                                     <span class="input-group-text">{{ config('settings.currency', '$') }}</span>
-                                    <input type="number" step="0.01" name="selling_price" class="form-control @error('selling_price') is-invalid @enderror"
-                                        value="{{ old('selling_price', $product->selling_price ?? '') }}" required>
+                                    <input type="number" step="0.01" name="price" class="form-control @error('price') is-invalid @enderror"
+                                        value="{{ old('price', $product->price ?? '') }}" required>
                                 </div>
-                                @error('selling_price')<span class="invalid-feedback">{{ $message }}</span>@enderror
+                                @error('price')<span class="invalid-feedback">{{ $message }}</span>@enderror
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">Compare Price</label>

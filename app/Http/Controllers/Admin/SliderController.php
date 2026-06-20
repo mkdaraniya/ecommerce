@@ -16,7 +16,7 @@ class SliderController extends Controller
 
     public function create()
     {
-        return view('admin.sliders.create');
+        return view('admin.sliders.form');
     }
 
     public function store(Request $request)
@@ -53,7 +53,7 @@ class SliderController extends Controller
     public function edit($id)
     {
         $slider = Slider::findOrFail($id);
-        return view('admin.sliders.edit', compact('slider'));
+        return view('admin.sliders.form', compact('slider'));
     }
 
     public function update(Request $request, $id)

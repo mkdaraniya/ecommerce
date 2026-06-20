@@ -9,14 +9,14 @@
     <meta property="og:description" content="{{ Str::limit(strip_tags($product->description), 160) }}">
     <meta property="og:image" content="{{ asset($product->featured_image) }}">
     <meta property="og:type" content="product">
-    <meta property="product:price:amount" content="{{ $product->selling_price }}">
+    <meta property="product:price:amount" content="{{ $product->price }}">
     <meta property="product:price:currency" content="{{ config('settings.currency', 'USD') }}">
 @endsection
 
 @section('content')
     @include('frontend.partials.breadcrumb', ['items' => [
         ['label' => 'Shop', 'url' => route('products.index')],
-        ['label' => $product->category->name ?? 'Product', 'url' => $product->category ? route('categories.show', $product->category->slug) : null],
+        ['label' => $product->categories->first()->name ?? 'Product', 'url' => $product->categories->first() ? route('categories.show', $product->categories->first()->slug) : null],
         ['label' => $product->name]
     ]])
 
@@ -70,10 +70,10 @@
                     </div>
 
                     <div class="mb-3">
-                        <span class="fw-bold text-primary fs-3">{{ number_format($product->selling_price, 2) }} {{ config('settings.currency', 'USD') }}</span>
-                        @if($product->compare_price && $product->compare_price > $product->selling_price)
+                        <span class="fw-bold text-primary fs-3">{{ number_format($product->price, 2) }} {{ config('settings.currency', 'USD') }}</span>
+                        @if($product->compare_price && $product->compare_price > $product->price)
                             <span class="text-muted text-decoration-line-through ms-2 fs-5">{{ number_format($product->compare_price, 2) }} {{ config('settings.currency', 'USD') }}</span>
-                            <span class="badge bg-danger ms-2">{{ round((($product->compare_price - $product->selling_price) / $product->compare_price) * 100) }}% OFF</span>
+                            <span class="badge bg-danger ms-2">{{ round((($product->compare_price - $product->price) / $product->compare_price) * 100) }}% OFF</span>
                         @endif
                     </div>
 
@@ -110,13 +110,13 @@
                             <label class="form-label fw-semibold">Quantity</label>
                             <div class="input-group" style="max-width:150px;">
                                 <button type="button" class="btn btn-outline-secondary" onclick="decrementQty()">-</button>
-                                <input type="number" name="quantity" id="quantity" class="form-control text-center" value="1" min="1" max="{{ $product->stock ?? 999 }}">
+                                <input type="number" name="quantity" id="quantity" class="form-control text-center" value="1" min="1" max="{{ $product->stock_qty ?? 999 }}">
                                 <button type="button" class="btn btn-outline-secondary" onclick="incrementQty()">+</button>
                             </div>
-                            <small class="text-muted">{{ $product->stock ?? 0 }} items available</small>
+                            <small class="text-muted">{{ $product->stock_qty ?? 0 }} items available</small>
                         </div>
 
-                        @if($product->stock > 0)
+                        @if($product->stock_qty > 0)
                             <div class="d-flex gap-2 mb-3">
                                 <button type="submit" class="btn btn-primary btn-lg flex-grow-1 add-to-cart-btn">
                                     <i class="fas fa-shopping-cart me-2"></i>Add to Cart
@@ -145,7 +145,7 @@
                     <hr>
                     <div class="small text-muted">
                         <i class="fas fa-tag me-1"></i>SKU: {{ $product->sku ?? 'N/A' }}<br>
-                        <i class="fas fa-box me-1"></i>Category: <a href="{{ $product->category ? route('categories.show', $product->category->slug) : '#' }}" class="text-decoration-none">{{ $product->category->name ?? 'N/A' }}</a><br>
+                        <i class="fas fa-box me-1"></i>Category: <a href="{{ $product->categories->first() ? route('categories.show', $product->categories->first()->slug) : '#' }}" class="text-decoration-none">{{ $product->categories->first()->name ?? 'N/A' }}</a><br>
                         @if($product->brand)
                             <i class="fas fa-registered me-1"></i>Brand: {{ $product->brand->name }}
                         @endif
@@ -258,7 +258,7 @@
                     @auth
                         <hr>
                         <h5>Write a Review</h5>
-                        <form action="{{ route('product.review', $product->id) }}" method="POST">
+                        <form action="{{ route('products.show', $product->id ?? 0) }}" method="POST">
                             @csrf
                             <div class="mb-3">
                                 <label class="form-label">Rating</label>
@@ -286,11 +286,17 @@
     </section>
 
     @php
-        $relatedProducts = \App\Models\Product::where('category_id', $product->category_id)
+        $categoryIds = $product->categories->pluck('id')->toArray();
+        $relatedProducts = collect();
+        if (!empty($categoryIds)) {
+            $relatedProducts = \App\Models\Product::whereHas('categories', function ($q) use ($categoryIds) {
+                $q->whereIn('categories.id', $categoryIds);
+            })
             ->where('id', '!=', $product->id)
             ->where('status', 'active')
             ->take(4)
             ->get();
+        }
     @endphp
     @if($relatedProducts->count() > 0)
         <section class="py-5">
@@ -365,8 +371,8 @@
             color: #ffc107 !important;
         }
         .product-thumb.active {
-            border-color: #0d6efd;
-            box-shadow: 0 0 0 2px rgba(13,110,253,.25);
+            border-color: #0d9488;
+            box-shadow: 0 0 0 2px rgba(13,148,136,.25);
         }
     </style>
 @endsection

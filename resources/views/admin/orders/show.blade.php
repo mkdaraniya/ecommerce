@@ -125,7 +125,7 @@
                     <h6 class="mb-0 fw-bold">Update Status</h6>
                 </div>
                 <div class="card-body">
-                    <form action="{{ route('admin.orders.update-status', $order->id) }}" method="POST">
+                    <form action="{{ route('admin.orders.status', $order->id) }}" method="POST">
                         @csrf
                         <div class="mb-2">
                             <select name="status" class="form-select form-select-sm">

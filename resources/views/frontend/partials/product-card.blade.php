@@ -34,8 +34,8 @@
     </div>
 
     <div class="card-body d-flex flex-column">
-        @if($product->category)
-            <small class="text-muted text-uppercase small mb-1">{{ $product->category->name }}</small>
+        @if($product->categories->first())
+            <small class="text-muted text-uppercase small mb-1">{{ $product->categories->first()->name }}</small>
         @endif
         <h6 class="card-title mb-1">
             <a href="{{ route('products.show', $product->slug) }}" class="text-dark text-decoration-none stretched-link">
@@ -55,8 +55,8 @@
 
         <div class="mt-auto d-flex align-items-center justify-content-between">
             <div>
-                <span class="fw-bold text-primary fs-5">{{ number_format($product->selling_price, 2) }} {{ config('settings.currency', 'USD') }}</span>
-                @if($product->compare_price && $product->compare_price > $product->selling_price)
+                <span class="fw-bold text-primary fs-5">{{ number_format($product->price, 2) }} {{ config('settings.currency', 'USD') }}</span>
+                @if($product->compare_price && $product->compare_price > $product->price)
                     <span class="text-muted text-decoration-line-through small ms-1">{{ number_format($product->compare_price, 2) }} {{ config('settings.currency', 'USD') }}</span>
                 @endif
             </div>
@@ -81,7 +81,7 @@
         transition: transform .3s;
     }
     .product-actions .btn:hover i {
-        color: #0d6efd;
+        color: #0d9488;
     }
     .product-card {
         transition: box-shadow .3s;

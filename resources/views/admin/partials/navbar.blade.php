@@ -3,9 +3,10 @@
         <i class="bi bi-list"></i>
     </button>
 
-    <form class="d-none d-md-flex me-auto" action="{{ route('admin.search') }}" method="GET">
+    <form class="d-none d-md-flex me-auto" action="{{ route('admin.products.index') }}" method="GET">
         <div class="input-group input-group-sm" style="max-width:300px;">
             <input type="text" name="q" class="form-control bg-light" placeholder="Search users, orders, products..." value="{{ request('q') }}">
+            <input type="hidden" name="search" value="1">
             <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
         </div>
     </form>
@@ -73,11 +74,11 @@
                 </li>
                 <li><hr class="dropdown-divider"></li>
                 <li>
-                    <a class="dropdown-item" href="{{ route('admin.logout') }}"
+                    <a class="dropdown-item" href="{{ route('logout') }}"
                        onclick="event.preventDefault(); document.getElementById('admin-logout-form').submit();">
                         <i class="bi bi-box-arrow-right me-2"></i>Logout
                     </a>
-                    <form id="admin-logout-form" action="{{ route('admin.logout') }}" method="POST" class="d-none">
+                    <form id="admin-logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                         @csrf
                     </form>
                 </li>

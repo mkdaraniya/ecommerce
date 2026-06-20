@@ -45,7 +45,7 @@
         .cms-content ul, .cms-content ol { margin-bottom: 1rem; padding-left: 1.5rem; }
         .cms-content img { max-width: 100%; height: auto; border-radius: .375rem; }
         .cms-content blockquote {
-            border-left: 4px solid #0d6efd;
+            border-left: 4px solid #0d9488;
             padding-left: 1rem;
             margin: 1.5rem 0;
             color: #6c757d;

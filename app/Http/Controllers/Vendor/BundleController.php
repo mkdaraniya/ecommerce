@@ -26,7 +26,7 @@ class BundleController extends Controller
     public function create()
     {
         $products = auth()->user()->vendor->products()->active()->get();
-        return view('vendor.bundles.create', compact('products'));
+        return view('vendor.bundles.form', compact('products'));
     }
 
     public function store(Request $request)
@@ -65,7 +65,7 @@ class BundleController extends Controller
     {
         $bundle = Bundle::with('items')->findOrFail($id);
         $products = auth()->user()->vendor->products()->active()->get();
-        return view('vendor.bundles.edit', compact('bundle', 'products'));
+        return view('vendor.bundles.form', compact('bundle', 'products'));
     }
 
     public function update(Request $request, $id)

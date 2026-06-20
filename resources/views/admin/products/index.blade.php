@@ -76,7 +76,7 @@
                                     <br><small class="text-muted">SKU: {{ $product->sku ?? 'N/A' }}</small>
                                 </td>
                                 <td><small>{{ $product->vendor->store_name ?? 'Admin' }}</small></td>
-                                <td class="fw-semibold">{{ number_format($product->selling_price, 2) }}</td>
+                                <td class="fw-semibold">{{ number_format($product->price, 2) }}</td>
                                 <td>
                                     @if($product->stock > 0)
                                         <span class="text-success">{{ $product->stock }}</span>
@@ -93,10 +93,7 @@
                                 <td>
                                     <div class="d-flex gap-1">
                                         <a href="{{ route('admin.products.edit', $product->id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
-                                        <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" class="d-inline">
-                                            @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this product?')"><i class="bi bi-trash"></i></button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" data-confirm-delete data-url="{{ route('admin.products.destroy', $product->id) }}" data-message="Delete this product?"><i class="bi bi-trash"></i></button>
                                     </div>
                                 </td>
                             </tr>

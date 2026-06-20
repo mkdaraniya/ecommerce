@@ -4,7 +4,7 @@
 
 @section('content')
     @include('frontend.partials.breadcrumb', ['items' => [
-        ['label' => 'Login', 'url' => route('frontend.login')],
+        ['label' => 'Login', 'url' => route('login')],
         ['label' => 'Forgot Password']
     ]])
 
@@ -26,7 +26,7 @@
                                 </div>
                             @endif
 
-                            <form method="POST" action="{{ route('frontend.password.email.post') }}">
+                            <form method="POST" action="{{ route('password.email') }}">
                                 @csrf
 
                                 <div class="mb-3">
@@ -48,7 +48,7 @@
                             <hr class="my-4">
 
                             <p class="text-center mb-0">
-                                <a href="{{ route('frontend.login') }}" class="text-decoration-none">
+                                <a href="{{ route('login') }}" class="text-decoration-none">
                                     <i class="fas fa-arrow-left me-1"></i>Back to Login
                                 </a>
                             </p>

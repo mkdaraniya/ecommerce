@@ -19,7 +19,7 @@ class AttributeController extends Controller
     public function create()
     {
         $types = ['text', 'select', 'color', 'image', 'number'];
-        return view('admin.attributes.create', compact('types'));
+        return view('admin.attributes.form', compact('types'));
     }
 
     public function store(Request $request)
@@ -62,7 +62,7 @@ class AttributeController extends Controller
     {
         $attribute = Attribute::with('values')->findOrFail($id);
         $types = ['text', 'select', 'color', 'image', 'number'];
-        return view('admin.attributes.edit', compact('attribute', 'types'));
+        return view('admin.attributes.form', compact('attribute', 'types'));
     }
 
     public function update(Request $request, $id)

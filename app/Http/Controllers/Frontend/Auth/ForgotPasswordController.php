@@ -10,7 +10,7 @@ class ForgotPasswordController extends Controller
 {
     public function showLinkRequestForm()
     {
-        return view('frontend.pages.auth.forgot-password');
+        return view('frontend.auth.passwords.email');
     }
 
     public function sendResetLinkEmail(Request $request)

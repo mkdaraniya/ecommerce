@@ -20,7 +20,7 @@ class OrderController extends Controller
             ->latest()
             ->paginate(config('marketplace.pagination.per_page'));
 
-        return view('frontend.pages.orders', compact('orders'));
+        return view('frontend.order.index', compact('orders'));
     }
 
     public function show($id)
@@ -29,7 +29,7 @@ class OrderController extends Controller
             ->with(['items.product', 'items.variant', 'vendor', 'payments', 'statuses'])
             ->findOrFail($id);
 
-        return view('frontend.pages.order-detail', compact('order'));
+        return view('frontend.order.show', compact('order'));
     }
 
     public function cancel($id)

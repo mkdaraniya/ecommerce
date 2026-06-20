@@ -4,7 +4,7 @@
 
 @section('content')
     @include('frontend.partials.breadcrumb', ['items' => [
-        ['label' => 'Dashboard', 'url' => route('frontend.account.dashboard')],
+        ['label' => 'Dashboard', 'url' => route('customer.dashboard')],
         ['label' => 'Profile']
     ]])
 
@@ -14,11 +14,11 @@
                 <div class="col-lg-3 mb-4">
                     <div class="card border-0 shadow-sm">
                         <div class="list-group list-group-flush">
-                            <a href="{{ route('frontend.account.dashboard') }}" class="list-group-item list-group-item-action">Dashboard</a>
-                            <a href="{{ route('frontend.order.index') }}" class="list-group-item list-group-item-action">My Orders</a>
-                            <a href="{{ route('frontend.account.profile') }}" class="list-group-item list-group-item-action active">My Profile</a>
-                            <a href="{{ route('frontend.account.addresses') }}" class="list-group-item list-group-item-action">Addresses</a>
-                            <a href="{{ route('frontend.wishlist.index') }}" class="list-group-item list-group-item-action">Wishlist</a>
+                            <a href="{{ route('customer.dashboard') }}" class="list-group-item list-group-item-action">Dashboard</a>
+                            <a href="{{ route('customer.orders.index') }}" class="list-group-item list-group-item-action">My Orders</a>
+                            <a href="{{ route('customer.profile') }}" class="list-group-item list-group-item-action active">My Profile</a>
+                            <a href="{{ route('customer.profile') }}" class="list-group-item list-group-item-action">Addresses</a>
+                            <a href="{{ route('customer.wishlist') }}" class="list-group-item list-group-item-action">Wishlist</a>
                         </div>
                     </div>
                 </div>
@@ -29,7 +29,7 @@
                             <h5 class="mb-0 fw-bold"><i class="fas fa-user me-2"></i>Edit Profile</h5>
                         </div>
                         <div class="card-body p-4">
-                            <form method="POST" action="{{ route('frontend.account.profile.update') }}">
+                            <form method="POST" action="{{ route('customer.profile.update') }}">
                                 @csrf
                                 @method('PUT')
 

@@ -82,7 +82,7 @@ $(function () {
             text: message || 'Proceed with this action?',
             icon: 'question',
             showCancelButton: true,
-            confirmButtonColor: '#0d6efd',
+            confirmButtonColor: '#0d9488',
             confirmButtonText: 'Yes, proceed!',
             cancelButtonText: 'Cancel'
         }).then(function (result) {

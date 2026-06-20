@@ -21,7 +21,7 @@ class BlogPostController extends Controller
     {
         $categories = BlogCategory::active()->get();
         $tags = BlogTag::all();
-        return view('admin.blog.create', compact('categories', 'tags'));
+        return view('admin.blog.form', compact('categories', 'tags'));
     }
 
     public function store(Request $request)
@@ -64,7 +64,7 @@ class BlogPostController extends Controller
         $post = BlogPost::with('tags')->findOrFail($id);
         $categories = BlogCategory::active()->get();
         $tags = BlogTag::all();
-        return view('admin.blog.edit', compact('post', 'categories', 'tags'));
+        return view('admin.blog.form', compact('post', 'categories', 'tags'));
     }
 
     public function update(Request $request, $id)

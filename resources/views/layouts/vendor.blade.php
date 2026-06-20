@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.11/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
     <style>
         :root {
@@ -128,7 +129,7 @@
                     </a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('vendor.profile*') ? 'active' : '' }}">
-                    <a class="nav-link {{ request()->routeIs('vendor.profile*') ? 'active' : '' }}" href="{{ route('vendor.profile') }}">
+                    <a class="nav-link {{ request()->routeIs('vendor.profile*') ? 'active' : '' }}" href="{{ route('vendor.profile.edit') }}">
                         <i class="bi bi-person"></i> Profile
                     </a>
                 </li>
@@ -143,7 +144,7 @@
                     </a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('vendor.inventory*') ? 'active' : '' }}">
-                    <a class="nav-link {{ request()->routeIs('vendor.inventory*') ? 'active' : '' }}" href="{{ route('vendor.inventory') }}">
+                    <a class="nav-link {{ request()->routeIs('vendor.inventory*') ? 'active' : '' }}" href="{{ route('vendor.inventory.index') }}">
                         <i class="bi bi-boxes"></i> Inventory
                     </a>
                 </li>
@@ -158,33 +159,28 @@
                     </a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('vendor.reviews*') ? 'active' : '' }}">
-                    <a class="nav-link {{ request()->routeIs('vendor.reviews*') ? 'active' : '' }}" href="{{ route('vendor.reviews') }}">
+                    <a class="nav-link {{ request()->routeIs('vendor.reviews*') ? 'active' : '' }}" href="{{ route('vendor.reviews.index') }}">
                         <i class="bi bi-star"></i> Reviews
                     </a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('vendor.shipping*') ? 'active' : '' }}">
-                    <a class="nav-link {{ request()->routeIs('vendor.shipping*') ? 'active' : '' }}" href="{{ route('vendor.shipping') }}">
+                    <a class="nav-link {{ request()->routeIs('vendor.shipping*') ? 'active' : '' }}" href="{{ route('vendor.shipping.index') }}">
                         <i class="bi bi-geo-alt"></i> Shipping
                     </a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('vendor.reports*') ? 'active' : '' }}">
-                    <a class="nav-link {{ request()->routeIs('vendor.reports*') ? 'active' : '' }}" href="{{ route('vendor.reports') }}">
+                    <a class="nav-link {{ request()->routeIs('vendor.reports*') ? 'active' : '' }}" href="{{ route('vendor.reports.index') }}">
                         <i class="bi bi-graph-up"></i> Reports
                     </a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('vendor.documents*') ? 'active' : '' }}">
-                    <a class="nav-link {{ request()->routeIs('vendor.documents*') ? 'active' : '' }}" href="{{ route('vendor.documents') }}">
+                    <a class="nav-link {{ request()->routeIs('vendor.documents*') ? 'active' : '' }}" href="{{ route('vendor.documents.index') }}">
                         <i class="bi bi-file-earmark-text"></i> Documents
                     </a>
                 </li>
                 <li class="nav-item {{ request()->routeIs('vendor.bank-details*') ? 'active' : '' }}">
-                    <a class="nav-link {{ request()->routeIs('vendor.bank-details*') ? 'active' : '' }}" href="{{ route('vendor.bank-details') }}">
+                    <a class="nav-link {{ request()->routeIs('vendor.bank-details*') ? 'active' : '' }}" href="{{ route('vendor.bank-details.edit') }}">
                         <i class="bi bi-bank"></i> Bank Details
-                    </a>
-                </li>
-                <li class="nav-item {{ request()->routeIs('vendor.store-settings*') ? 'active' : '' }}">
-                    <a class="nav-link {{ request()->routeIs('vendor.store-settings*') ? 'active' : '' }}" href="{{ route('vendor.store-settings') }}">
-                        <i class="bi bi-gear"></i> Store Settings
                     </a>
                 </li>
             </ul>
@@ -222,15 +218,15 @@
                             <span class="d-none d-md-inline">{{ Auth::user()->name ?? 'Vendor' }}</span>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="{{ route('vendor.profile') }}"><i class="bi bi-person me-2"></i>Profile</a></li>
-                            <li><a class="dropdown-item" href="{{ route('vendor.store-settings') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                            <li><a class="dropdown-item" href="{{ route('vendor.profile.edit') }}"><i class="bi bi-person me-2"></i>Profile</a></li>
+                            <li><a class="dropdown-item" href="{{ route('vendor.profile.edit') }}"><i class="bi bi-gear me-2"></i>Settings</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
-                                <a class="dropdown-item" href="{{ route('vendor.logout') }}"
+                                <a class="dropdown-item" href="{{ route('logout') }}"
                                    onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                     <i class="bi bi-box-arrow-right me-2"></i>Logout
                                 </a>
-                                <form id="logout-form" action="{{ route('vendor.logout') }}" method="POST" class="d-none">
+                                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                                     @csrf
                                 </form>
                             </li>
@@ -259,7 +255,7 @@
         </div>
     </div>
 
-    @include('vendor.partials.global-modal')
+    @include('partials.global-modal')
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

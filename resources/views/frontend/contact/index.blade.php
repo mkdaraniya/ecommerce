@@ -23,7 +23,7 @@
                                 <div class="alert alert-success">{{ session('success') }}</div>
                             @endif
 
-                            <form action="{{ route('frontend.contact.submit') }}" method="POST">
+                            <form action="{{ route('contact.submit') }}" method="POST">
                                 @csrf
                                 <div class="row g-3">
                                     <div class="col-md-6">

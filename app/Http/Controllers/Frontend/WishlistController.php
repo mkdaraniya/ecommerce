@@ -16,14 +16,14 @@ class WishlistController extends Controller
 
     public function index()
     {
-        $wishlists = auth()->user()->wishlistItems()->with('product.images')->latest()->get();
-        return view('frontend.pages.wishlist', compact('wishlists'));
+        $wishlists = auth()->user()->wishlist()->with('product.images')->latest()->get();
+        return view('frontend.wishlist.index', compact('wishlists'));
     }
 
     public function toggle($productId)
     {
         $product = Product::active()->visible()->findOrFail($productId);
-        $existing = auth()->user()->wishlistItems()->where('product_id', $productId)->first();
+        $existing = auth()->user()->wishlist()->where('product_id', $productId)->first();
 
         if ($existing) {
             $existing->delete();

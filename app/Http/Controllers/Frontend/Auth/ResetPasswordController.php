@@ -10,7 +10,7 @@ class ResetPasswordController extends Controller
 {
     public function showResetForm($token)
     {
-        return view('frontend.pages.auth.reset-password', ['token' => $token, 'email' => request('email')]);
+        return view('frontend.auth.passwords.reset', ['token' => $token, 'email' => request('email')]);
     }
 
     public function reset(Request $request)

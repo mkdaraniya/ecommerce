@@ -48,8 +48,8 @@
                                 <th class="bg-light">Price</th>
                                 @foreach($products as $product)
                                     <td class="text-center">
-                                        <span class="fw-bold text-primary fs-5">{{ number_format($product->selling_price, 2) }} {{ config('settings.currency', 'USD') }}</span>
-                                        @if($product->compare_price > $product->selling_price)
+                                        <span class="fw-bold text-primary fs-5">{{ number_format($product->price, 2) }} {{ config('settings.currency', 'USD') }}</span>
+                                        @if($product->compare_price > $product->price)
                                             <br><span class="text-muted text-decoration-line-through small">{{ number_format($product->compare_price, 2) }} {{ config('settings.currency', 'USD') }}</span>
                                         @endif
                                     </td>

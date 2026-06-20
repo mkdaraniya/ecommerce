@@ -219,8 +219,8 @@
                     datasets: [{
                         label: 'Sales',
                         data: {!! json_encode($chartData ?? [0,0,0,0,0,0]) !!},
-                        borderColor: '#0d6efd',
-                        backgroundColor: 'rgba(13,110,253,.1)',
+                        borderColor: '#0d9488',
+                        backgroundColor: 'rgba(13,148,136,.1)',
                         fill: true,
                         tension: .4
                     }]
@@ -241,7 +241,7 @@
                     labels: {!! json_encode(['Pending','Processing','Shipped','Delivered','Cancelled']) !!},
                     datasets: [{
                         data: {!! json_encode([$orderStats['pending'] ?? 0, $orderStats['processing'] ?? 0, $orderStats['shipped'] ?? 0, $orderStats['delivered'] ?? 0, $orderStats['cancelled'] ?? 0]) !!},
-                        backgroundColor: ['#ffc107','#0dcaf0','#0d6efd','#198754','#dc3545']
+                        backgroundColor: ['#d97706','#0284c7','#0d9488','#059669','#dc2626']
                     }]
                 },
                 options: {

@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.11/css/dataTables.bootstrap5.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
     <style>
         :root { --sidebar-width: 260px; }
@@ -18,7 +19,7 @@
         .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 100; width: var(--sidebar-width); padding: 0; box-shadow: 0 2px 5px rgba(0,0,0,.05); overflow-y: auto; transition: transform .3s ease; }
         .sidebar .nav-link { font-weight: 500; color: #333; padding: .625rem 1rem; border-radius: .375rem; margin: .125rem .5rem; }
         .sidebar .nav-link:hover { background: #f0f0f0; }
-        .sidebar .nav-link.active { color: #0d6efd; background: #e8f0fe; }
+        .sidebar .nav-link.active { color: #0d9488; background: #e6f7f5; }
         .sidebar .nav-link i { width: 20px; margin-right: 8px; }
         .sidebar .sub-menu { padding-left: 2.25rem; }
         .sidebar .nav-section { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: #6c757d; padding: 1rem 1rem .375rem; }
@@ -58,7 +59,7 @@
         </div>
     </div>
 
-    @include('admin.partials.global-modal')
+    @include('partials.global-modal')
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

@@ -17,7 +17,7 @@ class ShippingMethodController extends Controller
 
     public function create()
     {
-        return view('admin.shipping.create');
+        return view('admin.shipping.form');
     }
 
     public function store(Request $request)
@@ -40,7 +40,7 @@ class ShippingMethodController extends Controller
     public function edit($id)
     {
         $method = ShippingMethod::with('rates')->findOrFail($id);
-        return view('admin.shipping.edit', compact('method'));
+        return view('admin.shipping.form', compact('method'));
     }
 
     public function update(Request $request, $id)

@@ -51,6 +51,6 @@ class SearchController extends Controller
         $categories = Category::active()->root()->with('children')->get();
         $brands = Brand::active()->get();
 
-        return view('frontend.pages.search', compact('products', 'keyword', 'categories', 'brands'));
+        return view('frontend.search.index', compact('products', 'keyword', 'categories', 'brands'));
     }
 }

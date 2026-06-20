@@ -17,7 +17,7 @@ class BrandController extends Controller
 
     public function create()
     {
-        return view('admin.brands.create');
+        return view('admin.brands.form');
     }
 
     public function store(Request $request)
@@ -48,7 +48,7 @@ class BrandController extends Controller
     public function edit($id)
     {
         $brand = Brand::findOrFail($id);
-        return view('admin.brands.edit', compact('brand'));
+        return view('admin.brands.form', compact('brand'));
     }
 
     public function update(Request $request, $id)

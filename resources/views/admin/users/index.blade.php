@@ -87,20 +87,13 @@
                                             <i class="bi bi-pencil"></i>
                                         </a>
                                         @if($user->status === 'active')
-                                            <form action="{{ route('admin.users.suspend', $user->id) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                <button type="submit" class="btn btn-sm btn-outline-warning" title="Suspend" onclick="return confirm('Suspend this user?')">
-                                                    <i class="bi bi-pause-circle"></i>
-                                                </button>
-                                            </form>
-                                        @endif
-                                        <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete" onclick="return confirm('Delete this user permanently?')">
-                                                <i class="bi bi-trash"></i>
+                                            <button type="button" class="btn btn-sm btn-outline-warning" title="Suspend" data-confirm-action data-url="{{ route('admin.users.index') }}" data-method="POST" data-message="Suspend this user?">
+                                                <i class="bi bi-pause-circle"></i>
                                             </button>
-                                        </form>
+                                        @endif
+                                        <button type="button" class="btn btn-sm btn-outline-danger" title="Delete" data-confirm-delete data-url="{{ route('admin.users.destroy', $user->id) }}" data-message="Delete this user permanently?">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>

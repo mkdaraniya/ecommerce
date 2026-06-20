@@ -51,7 +51,7 @@
         .email-button {
             display: inline-block;
             padding: 12px 30px;
-            background-color: #0d6efd;
+            background-color: #0d9488;
             color: #ffffff !important;
             text-decoration: none;
             border-radius: 6px;
@@ -59,7 +59,7 @@
             font-size: 15px;
         }
         .email-button:hover {
-            background-color: #0b5ed7;
+            background-color: #0f766e;
         }
         .email-footer {
             background-color: #f8f9fa;
@@ -69,7 +69,7 @@
             color: #6c757d;
         }
         .email-footer a {
-            color: #0d6efd;
+            color: #0d9488;
             text-decoration: none;
         }
         .email-footer .social-links {
@@ -107,7 +107,7 @@
         .order-table tr:last-child td {
             border-bottom: none;
         }
-        .text-primary { color: #0d6efd; }
+        .text-primary { color: #0d9488; }
         .text-success { color: #198754; }
         .text-danger { color: #dc3545; }
         .text-muted { color: #6c757d; }

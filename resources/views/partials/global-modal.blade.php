@@ -1,4 +1,3 @@
-<!-- ==================== GLOBAL MODAL ==================== -->
 <div class="modal fade" id="globalModal" tabindex="-1" aria-labelledby="globalModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content">

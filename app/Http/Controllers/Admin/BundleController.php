@@ -19,7 +19,7 @@ class BundleController extends Controller
     public function create()
     {
         $products = Product::active()->visible()->get();
-        return view('admin.bundles.create', compact('products'));
+        return view('admin.bundles.form', compact('products'));
     }
 
     public function store(Request $request)
@@ -59,7 +59,7 @@ class BundleController extends Controller
     {
         $bundle = Bundle::with('items')->findOrFail($id);
         $products = Product::active()->visible()->get();
-        return view('admin.bundles.edit', compact('bundle', 'products'));
+        return view('admin.bundles.form', compact('bundle', 'products'));
     }
 
     public function update(Request $request, $id)

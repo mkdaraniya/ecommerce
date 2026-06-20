@@ -17,7 +17,7 @@ class CmsPageController extends Controller
 
     public function create()
     {
-        return view('admin.cms.create');
+        return view('admin.cms.form');
     }
 
     public function store(Request $request)
@@ -45,7 +45,7 @@ class CmsPageController extends Controller
     public function edit($id)
     {
         $page = CmsPage::findOrFail($id);
-        return view('admin.cms.edit', compact('page'));
+        return view('admin.cms.form', compact('page'));
     }
 
     public function update(Request $request, $id)

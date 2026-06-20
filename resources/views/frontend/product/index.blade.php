@@ -42,7 +42,20 @@
                                 @foreach((array)request('categories') as $cat)
                                     <span class="badge bg-light text-dark border d-flex align-items-center gap-1 px-3 py-2">
                                         {{ $cat }}
-                                        <a href="{{ url()->current() }}?{{ http_build_query(array_merge(request()->except('categories', 'page'), ['categories' => array_diff((array)request('categories'), [$cat)]))) }}" class="text-muted ms-1"><i class="fas fa-times"></i></a>
+                                        @php
+    $query = array_merge(
+        request()->except('categories', 'page'),
+        [
+            'categories' => array_diff((array) request('categories'), [$cat])
+        ]
+    );
+@endphp
+
+<a href="{{ url()->current() }}?{{ http_build_query($query) }}" class="text-muted ms-1">
+    <i class="fas fa-times"></i>
+</a>
+
+                                        {{-- <a href="{{ url()->current() }}?{{ http_build_query(array_merge(request()->except('categories', 'page'), ['categories' => array_diff((array)request('categories'), [$cat)]))) }}" class="text-muted ms-1"><i class="fas fa-times"></i></a> --}}
                                     </span>
                                 @endforeach
                             @endif

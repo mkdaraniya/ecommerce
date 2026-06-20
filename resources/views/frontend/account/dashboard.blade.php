@@ -18,22 +18,22 @@
                             <small class="text-muted">{{ Auth::user()->email }}</small>
                         </div>
                         <div class="list-group list-group-flush">
-                            <a href="{{ route('frontend.account.dashboard') }}" class="list-group-item list-group-item-action active">
+                            <a href="{{ route('customer.dashboard') }}" class="list-group-item list-group-item-action active">
                                 <i class="fas fa-columns me-2"></i>Dashboard
                             </a>
-                            <a href="{{ route('frontend.order.index') }}" class="list-group-item list-group-item-action">
+                            <a href="{{ route('customer.orders.index') }}" class="list-group-item list-group-item-action">
                                 <i class="fas fa-box me-2"></i>My Orders
                             </a>
-                            <a href="{{ route('frontend.account.profile') }}" class="list-group-item list-group-item-action">
+                            <a href="{{ route('customer.profile') }}" class="list-group-item list-group-item-action">
                                 <i class="fas fa-user me-2"></i>My Profile
                             </a>
-                            <a href="{{ route('frontend.account.addresses') }}" class="list-group-item list-group-item-action">
+                            <a href="{{ route('customer.profile') }}" class="list-group-item list-group-item-action">
                                 <i class="fas fa-address-book me-2"></i>Addresses
                             </a>
-                            <a href="{{ route('frontend.wishlist.index') }}" class="list-group-item list-group-item-action">
+                            <a href="{{ route('customer.wishlist') }}" class="list-group-item list-group-item-action">
                                 <i class="fas fa-heart me-2"></i>Wishlist
                             </a>
-                            <a href="{{ route('frontend.compare.index') }}" class="list-group-item list-group-item-action">
+                            <a href="{{ route('compare.index') }}" class="list-group-item list-group-item-action">
                                 <i class="fas fa-sync-alt me-2"></i>Compare
                             </a>
                         </div>
@@ -73,7 +73,7 @@
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-header bg-white d-flex justify-content-between align-items-center">
                             <h6 class="mb-0 fw-bold">Recent Orders</h6>
-                            <a href="{{ route('frontend.order.index') }}" class="btn btn-sm btn-outline-primary">View All</a>
+                            <a href="{{ route('customer.orders.index') }}" class="btn btn-sm btn-outline-primary">View All</a>
                         </div>
                         <div class="card-body p-0">
                             @if(isset($recentOrders) && $recentOrders->count() > 0)
@@ -100,7 +100,7 @@
                                                         @php $colors = ['pending'=>'warning','processing'=>'info','shipped'=>'primary','delivered'=>'success','cancelled'=>'danger']; @endphp
                                                         <span class="badge bg-{{ $colors[$order->status] ?? 'secondary' }}">{{ ucfirst($order->status) }}</span>
                                                     </td>
-                                                    <td><a href="{{ route('frontend.order.show', $order->id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a></td>
+                                                    <td><a href="{{ route('customer.orders.show', $order->id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a></td>
                                                 </tr>
                                             @endforeach
                                         </tbody>
@@ -125,7 +125,7 @@
                                     <p class="mb-1"><strong>Email:</strong> {{ Auth::user()->email }}</p>
                                     <p class="mb-1"><strong>Phone:</strong> {{ Auth::user()->phone ?? 'N/A' }}</p>
                                     <p class="mb-0"><strong>Member Since:</strong> {{ Auth::user()->created_at->format('M d, Y') }}</p>
-                                    <a href="{{ route('frontend.account.profile') }}" class="btn btn-sm btn-outline-primary mt-2">Edit Profile</a>
+                                    <a href="{{ route('customer.profile') }}" class="btn btn-sm btn-outline-primary mt-2">Edit Profile</a>
                                 </div>
                             </div>
                         </div>
@@ -146,7 +146,7 @@
                                     @else
                                         <p class="text-muted mb-0">No addresses saved.</p>
                                     @endif
-                                    <a href="{{ route('frontend.account.addresses') }}" class="btn btn-sm btn-outline-primary mt-2">Manage Addresses</a>
+                                    <a href="{{ route('customer.profile') }}" class="btn btn-sm btn-outline-primary mt-2">Manage Addresses</a>
                                 </div>
                             </div>
                         </div>

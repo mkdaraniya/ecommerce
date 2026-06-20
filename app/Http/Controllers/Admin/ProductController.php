@@ -25,7 +25,7 @@ class ProductController extends Controller
         $brands = Brand::active()->get();
         $vendors = Vendor::active()->verified()->get();
         $attributes = Attribute::active()->with('values')->get();
-        return view('admin.products.create', compact('categories', 'brands', 'vendors', 'attributes'));
+        return view('admin.products.form', compact('categories', 'brands', 'vendors', 'attributes'));
     }
 
     public function store(Request $request)
@@ -65,7 +65,7 @@ class ProductController extends Controller
         $brands = Brand::active()->get();
         $vendors = Vendor::active()->verified()->get();
         $attributes = Attribute::active()->with('values')->get();
-        return view('admin.products.edit', compact('product', 'categories', 'brands', 'vendors', 'attributes'));
+        return view('admin.products.form', compact('product', 'categories', 'brands', 'vendors', 'attributes'));
     }
 
     public function update(Request $request, $id)

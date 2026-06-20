@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('activity_logs', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->bigInteger('user_id')->unsigned()->nullable();
-            $table->string('type');
+            $table->string('type')->default('general');
             $table->text('description')->nullable();
             $table->json('data')->nullable();
             $table->string('module')->nullable();

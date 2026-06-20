@@ -17,7 +17,7 @@ class BannerController extends Controller
     public function create()
     {
         $positions = ['home_top', 'home_middle', 'home_bottom', 'sidebar', 'category_top', 'product_page'];
-        return view('admin.banners.create', compact('positions'));
+        return view('admin.banners.form', compact('positions'));
     }
 
     public function store(Request $request)
@@ -55,7 +55,7 @@ class BannerController extends Controller
     {
         $banner = Banner::findOrFail($id);
         $positions = ['home_top', 'home_middle', 'home_bottom', 'sidebar', 'category_top', 'product_page'];
-        return view('admin.banners.edit', compact('banner', 'positions'));
+        return view('admin.banners.form', compact('banner', 'positions'));
     }
 
     public function update(Request $request, $id)

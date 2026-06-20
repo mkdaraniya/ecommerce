@@ -12,7 +12,7 @@ class ContactController extends Controller
 {
     public function index()
     {
-        return view('frontend.pages.contact');
+        return view('frontend.contact.index');
     }
 
     public function submit(Request $request)

@@ -10,6 +10,6 @@ class PageController extends Controller
     public function show($slug)
     {
         $page = CmsPage::active()->where('slug', $slug)->firstOrFail();
-        return view('frontend.pages.cms-page', compact('page'));
+        return view('frontend.page.show', compact('page'));
     }
 }
