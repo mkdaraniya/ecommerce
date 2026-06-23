@@ -28,7 +28,7 @@
                         @forelse($inventory ?? [] as $item)
                             <tr>
                                 <td>
-                                    <img src="{{ asset($item->product->featured_image ?? 'images/placeholder.png') }}" style="width:40px;height:40px;object-fit:cover;" class="rounded">
+                                    <img src="{{ $item->product->default_image ?: imageUrl(null, 'product') }}" style="width:40px;height:40px;object-fit:cover;" class="rounded">
                                 </td>
                                 <td class="fw-semibold">{{ $item->product->name ?? 'N/A' }}</td>
                                 <td><small class="text-muted">{{ $item->product->sku ?? 'N/A' }}</small></td>

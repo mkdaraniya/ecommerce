@@ -183,9 +183,12 @@
                 <div class="row g-3 align-items-center">
                     @foreach($brands as $brand)
                         <div class="col-4 col-md-2 text-center">
-                            <div class="p-3 bg-white rounded shadow-sm">
-                                <img src="{{ imageUrl($brand->logo, 'brand') }}" alt="{{ $brand->name }}" class="img-fluid" style="max-height:50px;filter:grayscale(100%);opacity:.6;transition:all .3s;">
-                            </div>
+                            <a href="{{ route('brands.show', $brand->slug) }}" class="text-decoration-none">
+                                <div class="p-3 bg-white rounded shadow-sm">
+                                    <img src="{{ imageUrl($brand->logo, 'brand') }}" alt="{{ $brand->name }}" class="img-fluid" style="max-height:50px;filter:grayscale(100%);opacity:.6;transition:all .3s;">
+                                    <small class="text-muted d-block mt-1">{{ $brand->name }}</small>
+                                </div>
+                            </a>
                         </div>
                     @endforeach
                 </div>

@@ -23,20 +23,30 @@ class CategoryController extends Controller
         $childIds = $category->children()->active()->pluck('id')->toArray();
         $allIds = array_merge([$category->id], $childIds);
 
-        $query = Product::active()->visible()->inStock()->with(['images', 'vendor'])->byCategory($category->id);
+        $query = Product::active()->visible()->inStock()
+            ->with(['images', 'vendor'])
+            ->withAvg('reviews as reviews_avg_rating', 'rating')
+            ->withCount('reviews')
+            ->byCategory($category->id);
 
         if (request()->filled('min_price')) {
             $query->priceRange(request('min_price'), request('max_price', PHP_FLOAT_MAX));
         }
 
+        if (request()->filled('rating')) {
+            $query->having('reviews_avg_rating', '>=', (int) request('rating'));
+        }
+
         if (request()->filled('sort')) {
             $sort = request('sort');
             $query = match ($sort) {
-                'price_asc' => $query->orderBy('price', 'asc'),
-                'price_desc' => $query->orderBy('price', 'desc'),
+                'price_low' => $query->orderBy('price', 'asc'),
+                'price_high' => $query->orderBy('price', 'desc'),
+                'name_az' => $query->orderBy('name', 'asc'),
+                'name_za' => $query->orderBy('name', 'desc'),
                 'newest' => $query->latest(),
-                'bestseller' => $query->bestseller(),
-                'rating' => $query->orderBy('rating', 'desc'),
+                'popular', 'bestseller' => $query->bestseller(),
+                'rating' => $query->orderBy('reviews_avg_rating', 'desc'),
                 default => $query->latest(),
             };
         } else {

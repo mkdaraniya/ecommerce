@@ -9,15 +9,25 @@ use Illuminate\Http\Request;
 
 class CompareController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $products = collect();
-        if (auth()->check()) {
+        $productIds = collect();
+
+        if ($request->has('ids')) {
+            $productIds = collect(explode(',', $request->ids))->filter()->map(function ($id) {
+                return (int) trim($id);
+            });
+        } elseif (auth()->check()) {
             $productIds = CompareList::where('user_id', auth()->id())->pluck('product_id');
+        }
+
+        $products = collect();
+        if ($productIds->isNotEmpty()) {
             $products = Product::active()->visible()->whereIn('id', $productIds)
                 ->with('images', 'attributes.values', 'reviews')
                 ->get();
         }
+
         return view('frontend.compare.index', compact('products'));
     }
 
@@ -36,6 +46,14 @@ class CompareController extends Controller
             }
         }
 
+        if (request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Product added to compare list',
+                'compare_count' => auth()->check() ? CompareList::where('user_id', auth()->id())->count() : 0,
+            ]);
+        }
+
         return back()->with('success', 'Product added to compare list');
     }
 
@@ -44,6 +62,14 @@ class CompareController extends Controller
         if (auth()->check()) {
             CompareList::where('user_id', auth()->id())
                 ->where('product_id', $productId)->delete();
+        }
+
+        if (request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Product removed from compare list',
+                'compare_count' => auth()->check() ? CompareList::where('user_id', auth()->id())->count() : 0,
+            ]);
         }
 
         return back()->with('success', 'Product removed from compare list');

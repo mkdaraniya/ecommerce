@@ -13,11 +13,7 @@ class BlogCategory extends Model
         'name',
         'slug',
         'description',
-        'is_active',
-    ];
-
-    protected $casts = [
-        'is_active' => 'boolean',
+        'status',
     ];
 
     public function posts()
@@ -27,6 +23,6 @@ class BlogCategory extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('is_active', true);
+        return $query->where('status', 'active');
     }
 }

@@ -33,7 +33,7 @@
                     @forelse($products ?? [] as $product)
                         <tr>
                             <td>
-                                <img src="{{ asset($product->featured_image ?? 'images/placeholder.png') }}" style="width:40px;height:40px;object-fit:cover;" class="rounded">
+                                <img src="{{ $product->default_image ?: imageUrl(null, 'product') }}" style="width:40px;height:40px;object-fit:cover;" class="rounded">
                             </td>
                             <td class="fw-semibold">{{ $product->name }}</td>
                             <td><small class="text-muted">{{ $product->sku ?? 'N/A' }}</small></td>

@@ -147,7 +147,7 @@
                         <i class="fas fa-tag me-1"></i>SKU: {{ $product->sku ?? 'N/A' }}<br>
                         <i class="fas fa-box me-1"></i>Category: <a href="{{ $product->categories->first() ? route('categories.show', $product->categories->first()->slug) : '#' }}" class="text-decoration-none">{{ $product->categories->first()->name ?? 'N/A' }}</a><br>
                         @if($product->brand)
-                            <i class="fas fa-registered me-1"></i>Brand: {{ $product->brand->name }}
+                            <i class="fas fa-registered me-1"></i>Brand: <a href="{{ route('brands.show', $product->brand->slug) }}" class="text-decoration-none">{{ $product->brand->name }}</a>
                         @endif
                     </div>
                 </div>
@@ -344,6 +344,51 @@
                 toastSuccess('Link copied to clipboard!');
             }
         }
+
+        $(document).on('click', '.buy-now-btn', function (e) {
+            e.preventDefault();
+            var form = $('#addToCartForm');
+            $.ajax({
+                url: form.attr('action'),
+                method: 'POST',
+                data: form.serialize(),
+                success: function (res) {
+                    if (res.session_id) {
+                        localStorage.setItem('cart_session_id', res.session_id);
+                    }
+                    window.location.href = '{{ route("checkout.index") }}';
+                },
+                error: function (xhr) {
+                    toastError(xhr.responseJSON?.message || 'Something went wrong');
+                }
+            });
+        });
+
+        $(document).on('click', '.add-to-cart-btn', function (e) {
+            e.preventDefault();
+            var form = $('#addToCartForm');
+            $.ajax({
+                url: form.attr('action'),
+                method: 'POST',
+                data: form.serialize(),
+                success: function (res) {
+                    if (res.cart_count !== undefined) {
+                        if (typeof updateCartBadge === 'function') {
+                            updateCartBadge(res.cart_count);
+                        } else {
+                            $('#cartCount').text(res.cart_count).toggleClass('d-none', res.cart_count === 0);
+                        }
+                    }
+                    if (res.session_id) {
+                        localStorage.setItem('cart_session_id', res.session_id);
+                    }
+                    toastSuccess(res.message || 'Item added to cart');
+                },
+                error: function (xhr) {
+                    toastError(xhr.responseJSON?.message || 'Something went wrong');
+                }
+            });
+        });
 
         document.querySelectorAll('.variant-option').forEach(option => {
             option.addEventListener('click', function() {

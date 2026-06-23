@@ -152,3 +152,38 @@ a.text-primary:focus {
 .avatar {
     background-color: #0d9488 !important;
 }
+
+/* Hide number input spinners */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.search-suggestions {
+    position: absolute;
+    z-index: 1050;
+    border: 1px solid rgba(0,0,0,.1);
+    box-shadow: 0 4px 12px rgba(0,0,0,.1);
+    border-radius: .375rem;
+    background: #fff;
+}
+.search-suggestions .dropdown-header {
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    padding: .35rem .75rem .15rem;
+}
+.search-suggestions .dropdown-item {
+    padding: .4rem .75rem;
+    white-space: normal;
+    word-break: break-word;
+}
+.search-suggestions .dropdown-item:hover {
+    background: #f0fdfa;
+}

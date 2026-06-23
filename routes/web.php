@@ -52,6 +52,7 @@ use App\Http\Controllers\Admin\{
     ReportController as AdminReportController,
     SeoController as AdminSeoController,
     DropdownController as AdminDropdownController,
+    SearchController as AdminSearchController,
 };
 use App\Http\Controllers\Vendor\{
     DashboardController as VendorDashboardController,
@@ -82,17 +83,23 @@ Route::get('/products', [ProductController::class, 'index'])->name('products.ind
 Route::get('/product/{slug}', [ProductController::class, 'show'])->name('products.show');
 Route::get('/product/quick-view/{id}', [ProductController::class, 'getQuickView'])->name('products.quick-view');
 
+Route::get('/brands', [\App\Http\Controllers\Frontend\BrandController::class, 'index'])->name('brands.index');
+Route::get('/brands/{slug}', [\App\Http\Controllers\Frontend\BrandController::class, 'show'])->name('brands.show');
+
 Route::get('/vendors', function () {
     return redirect()->route('products.index');
 })->name('vendors.index');
 Route::get('/shop/{slug}', [VendorController::class, 'show'])->name('vendors.show');
 
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+Route::get('/cart/count', [CartController::class, 'count'])->name('cart.count');
 Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
 Route::post('/cart/update/{id}', [CartController::class, 'update'])->name('cart.update');
 Route::post('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
 Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
 Route::post('/cart/coupon/remove', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
+Route::post('/cart/restore-session', [CartController::class, 'restoreSession'])->name('cart.restore-session');
 
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
 Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
@@ -108,6 +115,7 @@ Route::get('/compare', [CompareController::class, 'index'])->name('compare.index
 Route::post('/compare/add/{productId}', [CompareController::class, 'add'])->name('compare.add');
 Route::post('/compare/remove/{productId}', [CompareController::class, 'remove'])->name('compare.remove');
 
+Route::get('/search/suggestions', [SearchController::class, 'suggestions'])->name('search.suggestions');
 Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/search/{keyword}', [SearchController::class, 'index'])->name('search.keyword');
 
@@ -207,9 +215,7 @@ Route::middleware(['auth', 'is.admin'])->prefix('admin')->name('admin.')->group(
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    Route::get('search', function () {
-        return redirect()->route('admin.dashboard');
-    })->name('search');
+    Route::get('search', [AdminSearchController::class, 'index'])->name('search');
 
     Route::post('logout', [LoginController::class, 'logout'])->name('logout');
 

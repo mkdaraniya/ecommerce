@@ -16,6 +16,7 @@ class Attribute extends Model
         'is_global',
         'is_filterable',
         'sort_order',
+        'display_order',
         'status',
     ];
 
@@ -25,6 +26,16 @@ class Attribute extends Model
         'sort_order' => 'integer',
         'status' => 'boolean',
     ];
+
+    public function getSortOrderAttribute()
+    {
+        return $this->display_order;
+    }
+
+    public function setSortOrderAttribute($value)
+    {
+        $this->display_order = $value;
+    }
 
     public function values()
     {

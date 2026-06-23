@@ -27,7 +27,7 @@
                                     </thead>
                                     <tbody>
                                         @foreach($cartItems as $item)
-                                            <tr>
+                                            <tr data-item-id="{{ $item->id }}">
                                                 <td>
                                                     <img src="{{ imageUrl($item->product->featured_image, 'product') }}" alt="{{ $item->product->name }}" class="rounded" style="width:60px;height:60px;object-fit:cover;">
                                                 </td>
@@ -51,13 +51,9 @@
                                                         <button class="btn btn-outline-secondary update-cart" data-item-id="{{ $item->id }}" data-action="increase">+</button>
                                                     </div>
                                                 </td>
-                                                <td class="fw-bold">{{ number_format($item->price * $item->quantity, 2) }} {{ config('settings.currency', 'USD') }}</td>
+                                                <td class="fw-bold item-subtotal">{{ number_format($item->total, 2) }} {{ config('settings.currency', 'USD') }}</td>
                                                 <td>
-                                                    <form action="{{ route('cart.remove', $item->id) }}" method="POST" class="d-inline">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="fas fa-times"></i></button>
-                                                    </form>
+                                                    <button type="button" class="btn btn-sm btn-outline-danger remove-item" data-item-id="{{ $item->id }}"><i class="fas fa-times"></i></button>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -68,11 +64,9 @@
                                 <a href="{{ route('products.index') }}" class="btn btn-outline-secondary btn-sm">
                                     <i class="fas fa-arrow-left me-1"></i>Continue Shopping
                                 </a>
-                                <form action="{{ route('cart.index') }}" method="GET" class="d-inline">
-                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="event.preventDefault(); toastInfo('Clear cart feature is coming soon.');">
-                                        <i class="fas fa-trash me-1"></i>Clear Cart
-                                    </button>
-                                </form>
+                                <button type="button" class="btn btn-outline-danger btn-sm" id="clearCartBtn">
+                                    <i class="fas fa-trash me-1"></i>Clear Cart
+                                </button>
                             </div>
                         </div>
 
@@ -136,7 +130,7 @@
                                 <table class="table table-borderless mb-0">
                                     <tr>
                                         <td class="ps-0">Subtotal</td>
-                                        <td class="text-end pe-0 fw-semibold">{{ number_format($subtotal, 2) }} {{ config('settings.currency', 'USD') }}</td>
+                                        <td class="text-end pe-0 fw-semibold cart-subtotal">{{ number_format($subtotal, 2) }} {{ config('settings.currency', 'USD') }}</td>
                                     </tr>
                                     @if(session('coupon'))
                                         <tr>
@@ -150,11 +144,11 @@
                                     </tr>
                                     <tr>
                                         <td class="ps-0">Tax</td>
-                                        <td class="text-end pe-0">{{ number_format($tax, 2) }} {{ config('settings.currency', 'USD') }}</td>
+                                        <td class="text-end pe-0 cart-tax">{{ number_format($tax, 2) }} {{ config('settings.currency', 'USD') }}</td>
                                     </tr>
                                     <tr class="border-top">
                                         <td class="ps-0 fw-bold fs-5">Total</td>
-                                        <td class="text-end pe-0 fw-bold fs-5" style="color:#0d9488;">{{ number_format($total, 2) }} {{ config('settings.currency', 'USD') }}</td>
+                                        <td class="text-end pe-0 fw-bold fs-5 cart-total" style="color:#0d9488;">{{ number_format($total, 2) }} {{ config('settings.currency', 'USD') }}</td>
                                     </tr>
                                 </table>
                                 <a href="{{ route('checkout.index') }}" class="btn btn-teal w-100 btn-lg mt-3" style="background:#0d9488;color:#fff;">
@@ -180,32 +174,121 @@
 
 @push('scripts')
     <script>
-        document.querySelectorAll('.update-cart').forEach(btn => {
-            btn.addEventListener('click', function() {
-                let itemId = this.dataset.itemId;
-                let action = this.dataset.action;
-                let input = document.querySelector(`.cart-qty[data-item-id="${itemId}"]`);
-                let currentQty = parseInt(input.value);
+        function formatCurrency(amount) {
+            return amount.toFixed(2) + ' {{ config('settings.currency', 'USD') }}';
+        }
 
-                if (action === 'increase') {
-                    input.value = currentQty + 1;
-                } else if (action === 'decrease' && currentQty > 1) {
-                    input.value = currentQty - 1;
+        function updateCartSummary(data) {
+            if (data.cart_count !== undefined) {
+                if (typeof updateCartBadge === 'function') {
+                    updateCartBadge(data.cart_count);
+                } else {
+                    $('#cartCount').text(data.cart_count).toggleClass('d-none', data.cart_count === 0);
                 }
-
-                fetch('{{ route('cart.update', ['id' => 'REPLACE_ID']) }}'.replace('REPLACE_ID', itemId), {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                    },
-                    body: JSON.stringify({
-                        item_id: itemId,
-                        quantity: parseInt(input.value)
-                    })
-                }).then(res => res.json()).then(data => {
-                    if (data.success) location.reload();
+            }
+            if (data.session_id) {
+                localStorage.setItem('cart_session_id', data.session_id);
+            }
+            if (data.subtotal !== undefined) {
+                $('.cart-subtotal').text(formatCurrency(data.subtotal));
+            }
+            if (data.tax !== undefined) {
+                $('.cart-tax').text(formatCurrency(data.tax));
+            }
+            if (data.total !== undefined) {
+                $('.cart-total').text(formatCurrency(data.total));
+            }
+            if (data.items) {
+                data.items.forEach(function (item) {
+                    var row = $('tr[data-item-id="' + item.id + '"]');
+                    if (row.length) {
+                        row.find('.item-subtotal').text(formatCurrency(item.subtotal));
+                        row.find('.cart-qty').val(item.quantity);
+                    }
                 });
+            }
+            if (data.empty) {
+                $('.row.g-4').html(
+                    '<div class="text-center py-5">' +
+                    '<i class="fas fa-shopping-cart text-muted" style="font-size:5rem;"></i>' +
+                    '<h4 class="mt-3">Your Cart is Empty</h4>' +
+                    '<p class="text-muted">Looks like you haven\'t added any items yet.</p>' +
+                    '<a href="{{ route('products.index') }}" class="btn btn-primary btn-lg">' +
+                    '<i class="fas fa-shopping-bag me-2"></i>Start Shopping</a></div>'
+                );
+            }
+        }
+
+        $(document).on('click', '.update-cart', function () {
+            var btn = $(this);
+            var itemId = btn.data('item-id');
+            var action = btn.data('action');
+            var input = $('.cart-qty[data-item-id="' + itemId + '"]');
+            var currentQty = parseInt(input.val());
+
+            var newQty = action === 'increase' ? currentQty + 1 : Math.max(1, currentQty - 1);
+            if (newQty === currentQty) return;
+
+            input.val(newQty);
+
+            $.ajax({
+                url: '{{ route('cart.update', ':id') }}'.replace(':id', itemId),
+                method: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    quantity: newQty
+                },
+                success: function (res) {
+                    updateCartSummary(res);
+                    toastSuccess(res.message);
+                },
+                error: function (xhr) {
+                    input.val(currentQty);
+                    toastError(xhr.responseJSON?.message || 'Failed to update cart');
+                }
+            });
+        });
+
+        $(document).on('click', '.remove-item', function () {
+            var btn = $(this);
+            var itemId = btn.data('item-id');
+            var row = btn.closest('tr');
+
+            $.ajax({
+                url: '{{ route('cart.remove', ':id') }}'.replace(':id', itemId),
+                method: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                },
+                success: function (res) {
+                    row.fadeOut(300, function () {
+                        $(this).remove();
+                        updateCartSummary(res);
+                    });
+                    toastSuccess(res.message);
+                },
+                error: function (xhr) {
+                    toastError(xhr.responseJSON?.message || 'Failed to remove item');
+                }
+            });
+        });
+
+        $(document).on('click', '#clearCartBtn', function () {
+            if (!confirm('Are you sure you want to clear your cart?')) return;
+
+            $.ajax({
+                url: '{{ route('cart.clear') }}',
+                method: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                },
+                success: function (res) {
+                    updateCartSummary(res);
+                    toastSuccess(res.message);
+                },
+                error: function () {
+                    toastError('Failed to clear cart');
+                }
             });
         });
     </script>

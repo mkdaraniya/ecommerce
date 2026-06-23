@@ -11,7 +11,7 @@ class ActivityLogController extends Controller
     {
         $logs = ActivityLog::with('user')
             ->when(request('type'), fn($q) => $q->where('type', request('type')))
-            ->when(request('user_id'), fn($q) => $q->where('user_id', request('user_id')))
+            ->when(request('user'), fn($q) => $q->whereHas('user', fn($q2) => $q2->where('name', 'like', '%' . request('user') . '%')))
             ->latest()
             ->paginate(config('marketplace.pagination.admin_per_page'));
 

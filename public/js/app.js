@@ -231,7 +231,6 @@ $(function () {
         var btn = form.find('[type="submit"]');
         var modal = form.closest('.modal');
         var tableId = form.data('table');
-        var method = form.find('input[name="_method"]').val() || form.attr('method') || 'POST';
         var url = form.attr('action');
         var formData = new FormData(this);
 
@@ -240,7 +239,7 @@ $(function () {
 
         $.ajax({
             url: url,
-            method: method.toUpperCase(),
+            method: 'POST',
             data: formData,
             processData: false,
             contentType: false,

@@ -67,8 +67,8 @@
                 <div class="col-md-6">
                     <label class="form-label">Featured Image</label>
                     <input type="file" name="featured_image" class="form-control">
-                    @if(isset($product) && $product->featured_image)
-                        <small class="text-muted">Current: <a href="{{ asset($product->featured_image) }}" target="_blank">View</a></small>
+                    @if(isset($product) && $product->default_image)
+                        <small class="text-muted">Current: <a href="{{ $product->default_image }}" target="_blank">View</a></small>
                     @endif
                 </div>
                 <div class="col-md-3">

@@ -31,7 +31,7 @@
                                 <tr>
                                     <td>
                                         <div class="d-flex align-items-center gap-2">
-                                            <img src="{{ asset($item->product->featured_image ?? 'images/placeholder.png') }}" class="rounded" style="width:40px;height:40px;object-fit:cover;">
+                                            <img src="{{ $item->product->default_image ?: imageUrl(null, 'product') }}" class="rounded" style="width:40px;height:40px;object-fit:cover;">
                                             <div>
                                                 <span class="fw-semibold small">{{ $item->product->name ?? $item->name }}</span>
                                                 @if($item->attributes)

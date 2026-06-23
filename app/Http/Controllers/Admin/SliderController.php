@@ -49,7 +49,10 @@ class SliderController extends Controller
         }
 
         $data = $query->skip($start)->take($length)->get()->map(function ($slider) {
-            $image = '<img src="' . asset($slider->image ? 'storage/' . $slider->image : 'images/placeholder.png') . '" style="width:60px;height:40px;object-fit:cover;" class="rounded">';
+            $placeholder = 'https://placehold.co/60x40/e2e8f0/64748b?text=Slider';
+            $image = $slider->image
+                ? '<img src="' . asset('storage/' . $slider->image) . '" style="width:60px;height:40px;object-fit:cover;" class="rounded" onerror="this.onerror=null;this.src=\'' . $placeholder . '\'">'
+                : '<img src="' . $placeholder . '" style="width:60px;height:40px;object-fit:cover;" class="rounded">';
 
             return [
                 'id' => $slider->id,

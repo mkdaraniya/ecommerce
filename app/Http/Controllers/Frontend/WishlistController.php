@@ -27,17 +27,24 @@ class WishlistController extends Controller
 
         if ($existing) {
             $existing->delete();
+            $status = 'removed';
             $message = 'Removed from wishlist';
         } else {
             Wishlist::create([
                 'user_id' => auth()->id(),
                 'product_id' => $productId,
             ]);
+            $status = 'added';
             $message = 'Added to wishlist';
         }
 
         if (request()->ajax()) {
-            return response()->json(['success' => true, 'message' => $message, 'in_wishlist' => !$existing]);
+            return response()->json([
+                'success' => true,
+                'status' => $status,
+                'message' => $message,
+                'wishlist_count' => auth()->user()->wishlist()->count(),
+            ]);
         }
 
         return back()->with('success', $message);

@@ -1,5 +1,5 @@
 <header>
-    <div class="top-bar bg-dark text-white py-2 d-none d-md-block">
+    {{-- <div class="top-bar bg-dark text-white py-2 d-none d-md-block">
         <div class="container">
             <div class="row align-items-center">
                 <div class="col-md-6">
@@ -47,7 +47,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </div> --}}
 
     <div class="main-header bg-white py-3 border-bottom">
         <div class="container">
@@ -62,7 +62,7 @@
 
                 <div class="col-md-6 d-none d-md-block">
                     <form action="{{ route('search') }}" method="GET" class="search-form">
-                        <div class="input-group">
+                        <div class="input-group position-relative">
                             <select name="category" class="form-select form-select-sm bg-light"
                                 style="max-width:150px;">
                                 <option value="">All Categories</option>
@@ -75,9 +75,10 @@
                                     </option>
                                 @endforeach
                             </select>
-                            <input type="text" name="q" class="form-control" placeholder="Search products..."
-                                value="{{ request('q') }}">
+                            <input type="text" name="q" class="form-control search-input" placeholder="Search products..."
+                                value="{{ request('q') }}" autocomplete="off">
                             <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i></button>
+                            <div class="search-suggestions dropdown-menu w-100" style="display:none;top:100%;left:0;max-height:400px;overflow-y:auto;"></div>
                         </div>
                     </form>
                 </div>
@@ -94,18 +95,27 @@
                             </span>
                         </a>
 
+                        <a href="{{ route('compare.index') }}" class="text-dark position-relative text-decoration-none compare-link">
+                            <i class="fas fa-sync-alt fs-5"></i>
+                            <span
+                                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success compare-count"
+                                id="compareCount">
+                                {{ \App\Models\CompareList::where('user_id', auth()->id())->count() ?? 0 }}
+                            </span>
+                        </a>
+
                         <a href="{{ route('cart.index') }}" class="text-dark position-relative text-decoration-none">
                             <i class="fas fa-shopping-cart fs-5"></i>
                             <span
                                 class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary cart-count"
                                 id="cartCount">
-                                {{-- {{ \App\Models\Cart::instance('default')->count() }} --}}
                                 @php
-                                    $cartCount = \App\Models\CartItem::whereHas('cart', function ($q) {
-                                        $q->where('user_id', auth()->id());
-                                    })->count();
+                                    try {
+                                        $cartCount = app(\App\Services\Cart\CartService::class)->getCartCount();
+                                    } catch (\Exception $e) {
+                                        $cartCount = 0;
+                                    }
                                 @endphp
-
                                 {{ $cartCount }}
                             </span>
                         </a>
@@ -157,10 +167,11 @@
     <div class="d-md-none bg-white border-bottom py-2">
         <div class="container">
             <form action="{{ route('search') }}" method="GET">
-                <div class="input-group input-group-sm">
-                    <input type="text" name="q" class="form-control" placeholder="Search products..."
-                        value="{{ request('q') }}">
+                <div class="input-group input-group-sm position-relative">
+                    <input type="text" name="q" class="form-control search-input" placeholder="Search products..."
+                        value="{{ request('q') }}" autocomplete="off">
                     <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i></button>
+                    <div class="search-suggestions dropdown-menu w-100" style="display:none;top:100%;left:0;max-height:350px;overflow-y:auto;"></div>
                 </div>
             </form>
         </div>

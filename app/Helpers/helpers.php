@@ -148,7 +148,10 @@ if (!function_exists('imageUrl')) {
     function imageUrl($path, $type = 'product'): string
     {
         if ($path) {
-            return asset($path);
+            if (Str::startsWith($path, ['http://', 'https://', '/'])) {
+                return asset($path);
+            }
+            return asset('storage/' . $path);
         }
         $placeholders = [
             'product' => 'https://placehold.co/400x400/e2e8f0/64748b?text=Product',

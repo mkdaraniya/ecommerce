@@ -3,10 +3,9 @@
         <i class="bi bi-list"></i>
     </button>
 
-    <form class="d-none d-md-flex me-auto" action="{{ route('admin.products.index') }}" method="GET">
+    <form class="d-none d-md-flex me-auto" action="{{ route('admin.search') }}" method="GET">
         <div class="input-group input-group-sm" style="max-width:300px;">
             <input type="text" name="q" class="form-control bg-light" placeholder="Search users, orders, products..." value="{{ request('q') }}">
-            <input type="hidden" name="search" value="1">
             <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-search"></i></button>
         </div>
     </form>

@@ -146,7 +146,7 @@ class UserController extends Controller
                 'password' => 'nullable|string|min:8|confirmed',
                 'roles' => 'nullable|array',
                 'roles.*' => 'exists:roles,id',
-                'status' => 'boolean',
+                'status' => 'nullable|in:active,inactive,suspended',
             ]);
 
             $user->update($request->only(['name', 'email', 'phone', 'status']));

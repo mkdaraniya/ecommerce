@@ -55,7 +55,7 @@
                                 </button>
                             </form>
 
-                            <div class="text-center mt-4">
+                            {{-- <div class="text-center mt-4">
                                 <p class="text-muted mb-3">Or sign in with</p>
                                 <div class="d-flex justify-content-center gap-2">
                                     <a href="#" class="btn btn-outline-dark btn-sm">
@@ -68,7 +68,7 @@
                                         <i class="fab fa-apple me-1"></i> Apple
                                     </a>
                                 </div>
-                            </div>
+                            </div> --}}
 
                             <hr class="my-4">
 

@@ -82,12 +82,7 @@ class CartController extends Controller
         $this->cartService->recalculate($cart);
 
         if ($request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Item added to cart',
-                'cart_count' => $cart->items->sum('quantity'),
-                'cart_total' => $cart->total,
-            ]);
+            return $this->cartJsonResponse($cart, 'Item added to cart');
         }
 
         return redirect()->route('cart.index')->with('success', 'Item added to cart');
@@ -98,14 +93,15 @@ class CartController extends Controller
         $request->validate(['quantity' => 'required|integer|min:1|max:100']);
 
         $item = CartItem::findOrFail($id);
-        $item->update(['quantity' => $request->quantity]);
+        $item->update([
+            'quantity' => $request->quantity,
+            'subtotal' => $request->quantity * $item->unit_price,
+            'total' => ($request->quantity * $item->unit_price) + $item->tax_total,
+        ]);
         $this->cartService->recalculate($item->cart);
+        $cart = $item->cart->fresh()->load('items');
 
-        if ($request->ajax() || $request->wantsJson()) {
-            return response()->json(['success' => true, 'message' => 'Cart updated']);
-        }
-
-        return redirect()->route('cart.index')->with('success', 'Cart updated');
+        return $this->cartJsonResponse($cart, 'Cart updated');
     }
 
     public function remove($id)
@@ -114,8 +110,29 @@ class CartController extends Controller
         $cart = $item->cart;
         $item->delete();
         $this->cartService->recalculate($cart);
+        $cart = $cart->fresh()->load('items');
+
+        if (request()->ajax()) {
+            return $this->cartJsonResponse($cart, 'Item removed from cart');
+        }
 
         return redirect()->route('cart.index')->with('success', 'Item removed from cart');
+    }
+
+    public function clear()
+    {
+        $cart = $this->cartService->getCart();
+        if ($cart) {
+            $cart->items()->delete();
+            $this->cartService->recalculate($cart);
+            $cart = $cart->fresh()->load('items');
+        }
+
+        if (request()->ajax()) {
+            return $this->cartJsonResponse($cart, 'Cart cleared');
+        }
+
+        return redirect()->route('cart.index')->with('success', 'Cart cleared');
     }
 
     public function applyCoupon(Request $request)
@@ -137,5 +154,48 @@ class CartController extends Controller
         $this->cartService->removeCoupon($cart);
 
         return redirect()->route('cart.index')->with('success', 'Coupon removed');
+    }
+
+    public function count()
+    {
+        return response()->json([
+            'count' => $this->cartService->getCartCount(),
+        ]);
+    }
+
+    public function restoreSession(Request $request)
+    {
+        $request->validate(['session_id' => 'required|string']);
+
+        session(['cart_session_id' => $request->session_id]);
+
+        $count = $this->cartService->getCartCount();
+
+        return response()->json([
+            'success' => true,
+            'count' => $count,
+        ]);
+    }
+
+    private function cartJsonResponse($cart, string $message)
+    {
+        $items = $cart && $cart->items ? $cart->items : collect();
+        return response()->json([
+            'success' => true,
+            'message' => $message,
+            'cart_count' => $items->sum('quantity'),
+            'session_id' => $cart && !$cart->user_id ? $cart->session_id : null,
+            'subtotal' => $cart ? (float) $cart->subtotal : 0,
+            'tax' => $cart ? (float) $cart->tax_total : 0,
+            'total' => $cart ? (float) $cart->total : 0,
+            'empty' => $items->count() === 0,
+            'items' => $items->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'subtotal' => (float) $item->total,
+                    'quantity' => $item->quantity,
+                ];
+            })->values(),
+        ]);
     }
 }

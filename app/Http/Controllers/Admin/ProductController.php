@@ -75,7 +75,7 @@ class ProductController extends Controller
             'type' => 'required|in:simple,variable,bundle,virtual,downloadable',
             'categories' => 'nullable|array',
             'categories.*' => 'exists:categories,id',
-            'status' => 'boolean',
+            'status' => 'required|in:draft,active,inactive',
             'featured' => 'boolean',
         ]);
 
@@ -117,7 +117,7 @@ class ProductController extends Controller
             'type' => 'required|in:simple,variable,bundle,virtual,downloadable',
             'categories' => 'nullable|array',
             'categories.*' => 'exists:categories,id',
-            'status' => 'boolean',
+            'status' => 'required|in:draft,active,inactive',
             'featured' => 'boolean',
         ]);
 

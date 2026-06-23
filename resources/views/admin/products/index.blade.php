@@ -71,11 +71,7 @@
                         @forelse($products ?? [] as $product)
                             <tr>
                                 <td>
-                                    @if($product->featured_image)
-                                        <img src="{{ asset($product->featured_image) }}" style="width:40px;height:40px;object-fit:cover;" class="rounded">
-                                    @else
-                                        <div style="width:40px;height:40px;background:#e9ecef;border-radius:0.25rem;display:flex;align-items:center;justify-content:center"><i class="bi bi-image text-muted"></i></div>
-                                    @endif
+                                    <img src="{{ $product->default_image ?: imageUrl(null, 'product') }}" style="width:40px;height:40px;object-fit:cover;" class="rounded">
                                 </td>
                                 <td class="fw-semibold">
                                     <a href="{{ route('admin.products.edit', $product->id) }}" class="text-decoration-none">{{ $product->name }}</a>

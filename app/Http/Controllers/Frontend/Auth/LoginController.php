@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Frontend\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Events\UserLoggedIn;
+use App\Services\Cart\CartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -17,7 +18,7 @@ class LoginController extends Controller
         return view('frontend.auth.login');
     }
 
-    public function login(Request $request)
+    public function login(Request $request, CartService $cartService)
     {
         $request->validate([
             'email' => 'required|email',
@@ -29,6 +30,7 @@ class LoginController extends Controller
 
         if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
+            $cartService->mergeGuestCart();
 
             event(new UserLoggedIn(auth()->user(), $request->ip(), $request->userAgent()));
 

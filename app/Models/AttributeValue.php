@@ -20,8 +20,7 @@ class AttributeValue extends Model
     ];
 
     protected $casts = [
-        'sort_order' => 'integer',
-        'status' => 'boolean',
+        'display_order' => 'integer',
     ];
 
     public function attribute()
@@ -31,6 +30,6 @@ class AttributeValue extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('status', 'active');
+        return $query;
     }
 }

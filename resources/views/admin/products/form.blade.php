@@ -52,9 +52,9 @@
                         <div class="mb-3">
                             <label class="form-label">Featured Image</label>
                             <input type="file" name="featured_image" class="form-control">
-                            @if(isset($product) && $product->featured_image)
+                            @if(isset($product) && $product->default_image)
                                 <div class="mt-2">
-                                    <img src="{{ asset($product->featured_image) }}" class="rounded" style="max-height:100px;">
+                                    <img src="{{ $product->default_image }}" class="rounded" style="max-height:100px;">
                                 </div>
                             @endif
                         </div>

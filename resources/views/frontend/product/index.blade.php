@@ -97,21 +97,17 @@
     </section>
 @endsection
 
-@section('scripts')
+@push('scripts')
     <script>
-        document.getElementById('gridView')?.addEventListener('click', function() {
-            document.getElementById('productGrid').querySelectorAll('.col-6\\.col-md-4').forEach(el => {
-                el.className = 'col-6 col-md-4';
-            });
-            this.classList.add('active');
-            document.getElementById('listView').classList.remove('active');
+        $(document).on('click', '#gridView', function () {
+            $('#productGrid > div').removeClass('col-12').addClass('col-6 col-md-4');
+            $(this).addClass('active');
+            $('#listView').removeClass('active');
         });
-        document.getElementById('listView')?.addEventListener('click', function() {
-            document.getElementById('productGrid').querySelectorAll('.col-6\\.col-md-4').forEach(el => {
-                el.className = 'col-12';
-            });
-            this.classList.add('active');
-            document.getElementById('gridView').classList.remove('active');
+        $(document).on('click', '#listView', function () {
+            $('#productGrid > div').removeClass('col-6 col-md-4').addClass('col-12');
+            $(this).addClass('active');
+            $('#gridView').removeClass('active');
         });
     </script>
-@endsection
+@endpush

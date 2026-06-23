@@ -17,10 +17,7 @@
                                 <th style="width:150px;min-width:150px;">Features</th>
                                 @foreach($products as $product)
                                     <th class="text-center" style="min-width:220px;">
-                                        <form action="{{ route('compare.remove', $product->id) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-outline-danger float-end"><i class="fas fa-times"></i></button>
-                                        </form>
+                                        <button type="button" class="btn btn-sm btn-outline-danger float-end remove-compare" data-product-id="{{ $product->id }}"><i class="fas fa-times"></i></button>
                                     </th>
                                 @endforeach
                             </tr>
@@ -110,14 +107,9 @@
                                 @foreach($products as $product)
                                     <td class="text-center">
                                         @if($product->stock > 0)
-                                            <form action="{{ route('cart.add') }}" method="POST">
-                                                @csrf
-                                                <input type="hidden" name="product_id" value="{{ $product->id }}">
-                                                <input type="hidden" name="quantity" value="1">
-                                                <button type="submit" class="btn btn-primary btn-sm w-100">
-                                                    <i class="fas fa-shopping-cart me-1"></i>Add to Cart
-                                                </button>
-                                            </form>
+                                            <button type="button" class="btn btn-primary btn-sm w-100 add-to-cart" data-product-id="{{ $product->id }}">
+                                                <i class="fas fa-shopping-cart me-1"></i>Add to Cart
+                                            </button>
                                         @else
                                             <button class="btn btn-secondary btn-sm w-100" disabled>Out of Stock</button>
                                         @endif
@@ -128,7 +120,7 @@
                     </table>
                 </div>
             @else
-                <div class="text-center py-5">
+                <div class="text-center py-5" id="emptyCompare">
                     <i class="fas fa-sync-alt text-muted" style="font-size:4rem;"></i>
                     <h5 class="mt-3">No Products to Compare</h5>
                     <p class="text-muted">Add at least two products to compare them side by side.</p>
@@ -140,6 +132,53 @@
         </div>
     </section>
 @endsection
+
+@push('scripts')
+    <script>
+        $(function () {
+            function getCompareList() {
+                return JSON.parse(localStorage.getItem('compare_list') || '[]');
+            }
+
+            function updateCompareCount() {
+                var list = getCompareList();
+                $('#compareCount').text(list.length).toggleClass('d-none', list.length === 0);
+            }
+
+            var urlParams = new URLSearchParams(window.location.search);
+            if (!urlParams.has('ids')) {
+                var list = getCompareList();
+                if (list.length > 0) {
+                    window.location.replace('{{ route("compare.index") }}?ids=' + list.join(','));
+                    return;
+                }
+            }
+
+            $(document).on('click', '.remove-compare', function () {
+                var btn = $(this);
+                var productId = parseInt(btn.data('product-id'));
+                var colIndex = btn.closest('th').index();
+
+                var list = getCompareList();
+                var idx = list.indexOf(productId);
+                if (idx > -1) {
+                    list.splice(idx, 1);
+                    setCompareList(list);
+                }
+
+                updateCompareCount();
+                $('.table-compare tr').each(function () {
+                    $(this).find('th, td').eq(colIndex).remove();
+                });
+
+                if ($('.table-compare thead th').length <= 1) {
+                    $('.table-compare').closest('.table-responsive').remove();
+                    $('#emptyCompare').show();
+                }
+            });
+        });
+    </script>
+@endpush
 
 @section('styles')
     <style>

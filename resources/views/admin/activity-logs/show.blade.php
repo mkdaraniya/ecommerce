@@ -13,7 +13,7 @@
         <div class="row g-3">
             <div class="col-md-4">
                 <label class="fw-semibold text-muted small">User</label>
-                <p class="mb-0">{{ $log->causer->name ?? 'System' }}</p>
+                <p class="mb-0">{{ $log->user->name ?? 'System' }}</p>
             </div>
             <div class="col-md-4">
                 <label class="fw-semibold text-muted small">Action</label>

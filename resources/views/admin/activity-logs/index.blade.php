@@ -45,7 +45,7 @@
                 <tbody>
                     @forelse($logs ?? [] as $log)
                         <tr>
-                            <td><small>{{ $log->causer->name ?? 'System' }}</small></td>
+                            <td><small>{{ $log->user->name ?? 'System' }}</small></td>
                             <td><span class="badge bg-info badge-status">{{ $log->description ?? 'N/A' }}</span></td>
                             <td class="text-wrap" style="max-width:300px;"><small>{{ $log->properties?->toJson() ? Str::limit($log->properties->toJson(), 80) : '-' }}</small></td>
                             <td><small>{{ $log->ip_address ?? '-' }}</small></td>

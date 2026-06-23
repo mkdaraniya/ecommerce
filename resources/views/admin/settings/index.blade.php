@@ -232,12 +232,12 @@
                                     <label class="form-check-label" for="recaptchaEnabled">Enable reCAPTCHA</label>
                                 </div>
                             </div>
-                            <div class="col-md-6">
+                            {{-- <div class="col-md-6">
                                 <div class="form-check form-switch mb-3">
                                     <input class="form-check-input" type="checkbox" name="force_ssl" id="forceSsl" value="1" {{ config('security.force_ssl') ? 'checked' : '' }}>
                                     <label class="form-check-label" for="forceSsl">Force HTTPS/SSL</label>
                                 </div>
-                            </div>
+                            </div> --}}
                             <div class="col-md-6">
                                 <label class="form-label">reCAPTCHA Site Key</label>
                                 <input type="text" name="recaptcha_site_key" class="form-control" value="{{ old('recaptcha_site_key', config('services.recaptcha.site_key')) }}">
@@ -246,12 +246,12 @@
                                 <label class="form-label">reCAPTCHA Secret Key</label>
                                 <input type="password" name="recaptcha_secret_key" class="form-control" value="{{ old('recaptcha_secret_key', config('services.recaptcha.secret_key')) }}">
                             </div>
-                            <div class="col-12">
+                            {{-- <div class="col-12">
                                 <div class="form-check form-switch mb-3">
                                     <input class="form-check-input" type="checkbox" name="maintenance_mode" id="maintenanceMode" value="1" {{ app()->isDownForMaintenance() ? 'checked' : '' }}>
                                     <label class="form-check-label" for="maintenanceMode">Maintenance Mode</label>
                                 </div>
-                            </div>
+                            </div> --}}
                         </div>
                     </div>
                 </div>

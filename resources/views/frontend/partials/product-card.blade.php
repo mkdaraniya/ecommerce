@@ -24,7 +24,7 @@
             <button class="btn btn-light btn-sm rounded-circle shadow add-to-wishlist" data-product-id="{{ $product->id }}" style="width:36px;height:36px;" data-bs-toggle="tooltip" title="Add to Wishlist">
                 <i class="far fa-heart"></i>
             </button>
-            <button class="btn btn-light btn-sm rounded-circle shadow" style="width:36px;height:36px;" data-bs-toggle="tooltip" title="Quick View">
+            <button class="btn btn-light btn-sm rounded-circle shadow quick-view-btn" data-product-id="{{ $product->id }}" style="width:36px;height:36px;" data-bs-toggle="tooltip" title="Quick View">
                 <i class="fas fa-eye"></i>
             </button>
             <button class="btn btn-light btn-sm rounded-circle shadow add-to-compare" data-product-id="{{ $product->id }}" style="width:36px;height:36px;" data-bs-toggle="tooltip" title="Compare">
@@ -38,7 +38,7 @@
             <small class="text-muted text-uppercase small mb-1">{{ $product->categories->first()->name }}</small>
         @endif
         <h6 class="card-title mb-1">
-            <a href="{{ route('products.show', $product->slug) }}" class="text-dark text-decoration-none stretched-link">
+            <a href="{{ route('products.show', $product->slug) }}" class="text-dark text-decoration-none">
                 {{ $product->name }}
             </a>
         </h6>
@@ -63,14 +63,9 @@
         </div>
 
         <div class="mt-2 d-flex gap-2">
-            <form action="{{ route('cart.add') }}" method="POST" class="flex-grow-1">
-                @csrf
-                <input type="hidden" name="product_id" value="{{ $product->id }}">
-                <input type="hidden" name="quantity" value="1">
-                <button type="submit" class="btn btn-primary btn-sm w-100 add-to-cart">
-                    <i class="fas fa-shopping-cart me-1"></i>Add to Cart
-                </button>
-            </form>
+            <button type="button" class="btn btn-primary btn-sm w-100 add-to-cart" data-product-id="{{ $product->id }}">
+                <i class="fas fa-shopping-cart me-1"></i>Add to Cart
+            </button>
         </div>
     </div>
 </div>

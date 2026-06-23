@@ -96,4 +96,63 @@ class CartService
         $cart = $this->getCart();
         return $cart ? $cart->items->sum('quantity') : 0;
     }
+
+    public function mergeGuestCart(): void
+    {
+        if (!auth()->check()) {
+            return;
+        }
+
+        $sessionId = session('cart_session_id');
+        if (!$sessionId) {
+            return;
+        }
+
+        $guestCart = Cart::where('session_id', $sessionId)
+            ->with('items')
+            ->first();
+
+        if (!$guestCart || $guestCart->items->isEmpty()) {
+            session()->forget('cart_session_id');
+            return;
+        }
+
+        $userCart = $this->getOrCreateCart();
+
+        foreach ($guestCart->items as $guestItem) {
+            $existingItem = $userCart->items()
+                ->where('product_id', $guestItem->product_id)
+                ->where('variant_id', $guestItem->variant_id)
+                ->first();
+
+            if ($existingItem) {
+                $existingItem->increment('quantity', $guestItem->quantity);
+                $existingItem->update([
+                    'subtotal' => $existingItem->quantity * $existingItem->unit_price,
+                    'total' => $existingItem->subtotal + $existingItem->tax_total,
+                ]);
+            } else {
+                $userCart->items()->create([
+                    'product_id' => $guestItem->product_id,
+                    'variant_id' => $guestItem->variant_id,
+                    'vendor_id' => $guestItem->vendor_id,
+                    'quantity' => $guestItem->quantity,
+                    'unit_price' => $guestItem->unit_price,
+                    'subtotal' => $guestItem->subtotal,
+                    'tax_total' => $guestItem->tax_total,
+                    'shipping_total' => $guestItem->shipping_total,
+                    'total' => $guestItem->total,
+                    'attributes' => $guestItem->attributes,
+                ]);
+            }
+        }
+
+        $guestCart->items()->delete();
+        $guestCart->delete();
+
+        session()->forget('cart_session_id');
+
+        $userCart->load('items');
+        $this->recalculate($userCart);
+    }
 }

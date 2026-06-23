@@ -96,6 +96,9 @@ class VendorController extends Controller
 
     public function create()
     {
+        if (!request()->ajax()) {
+            return redirect()->route('admin.vendors.index');
+        }
         return $this->tryCatch(function () {
             $users = User::whereDoesntHave('vendor')->get();
             $html = view('admin.vendors.form', compact('users'))->render();
@@ -124,6 +127,9 @@ class VendorController extends Controller
 
     public function edit($id)
     {
+        if (!request()->ajax()) {
+            return redirect()->route('admin.vendors.index');
+        }
         return $this->tryCatch(function () use ($id) {
             $vendor = Vendor::findOrFail($id);
             $users = User::whereDoesntHave('vendor')->orWhere('id', $vendor->user_id)->get();
@@ -143,7 +149,7 @@ class VendorController extends Controller
                 'phone' => 'nullable|string|max:20',
                 'description' => 'nullable|string',
                 'commission_rate' => 'nullable|numeric|min:0|max:100',
-                'status' => 'boolean',
+                'status' => 'nullable|in:pending,approved,rejected,suspended',
             ]);
 
             $vendor->update($request->all());
