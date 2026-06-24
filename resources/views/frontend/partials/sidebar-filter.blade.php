@@ -77,6 +77,30 @@
                 </div>
             </div>
 
+            @php $filterableAttributes = \App\Models\Attribute::filterable()->active()->with('values')->get(); @endphp
+            @foreach($filterableAttributes as $filterAttr)
+                <div class="filter-section p-3 border-bottom">
+                    <label class="form-label fw-semibold small text-uppercase mb-2">{{ $filterAttr->name }}</label>
+                    <div style="max-height:200px;overflow-y:auto;">
+                        @foreach($filterAttr->values as $attrVal)
+                            <div class="form-check mb-1">
+                                <input class="form-check-input" type="checkbox" name="attributes[{{ $filterAttr->slug }}][]"
+                                    value="{{ $attrVal->slug }}"
+                                    id="attr_{{ $filterAttr->id }}_{{ $attrVal->id }}"
+                                    {{ in_array($attrVal->slug, (array) request('attributes.'.$filterAttr->slug, [])) ? 'checked' : '' }}
+                                    onchange="this.form.submit()">
+                                <label class="form-check-label small" for="attr_{{ $filterAttr->id }}_{{ $attrVal->id }}">
+                                    @if($filterAttr->type === 'color' && $attrVal->color_code)
+                                        <span class="d-inline-block rounded-circle me-1" style="width:12px;height:12px;background:{{ $attrVal->color_code }};vertical-align:middle;"></span>
+                                    @endif
+                                    {{ $attrVal->label ?: $attrVal->value }}
+                                </label>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endforeach
+
             <div class="filter-section p-3 border-bottom">
                 <label class="form-label fw-semibold small text-uppercase mb-2">Minimum Rating</label>
                 @for($i = 5; $i >= 1; $i--)

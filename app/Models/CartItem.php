@@ -40,7 +40,10 @@ class CartItem extends Model
 
     public function getPriceAttribute()
     {
-        return $this->unit_price;
+        if ($this->unit_price > 0) {
+            return $this->unit_price;
+        }
+        return $this->product?->price ?: $this->unit_price;
     }
 
     public function cart()

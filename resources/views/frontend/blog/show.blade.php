@@ -7,7 +7,7 @@
 @section('og_tags')
     <meta property="og:title" content="{{ $post->title }}">
     <meta property="og:description" content="{{ Str::limit(strip_tags($post->excerpt ?? $post->content), 160) }}">
-    <meta property="og:image" content="{{ asset($post->featured_image) }}">
+    <meta property="og:image" content="{{ $post->featured_image ? asset('storage/' . $post->featured_image) : imageUrl(null, 'blog') }}">
     <meta property="og:type" content="article">
     <meta property="article:published_time" content="{{ $post->published_at->toIso8601String() }}">
     <meta property="article:author" content="{{ $post->author->name ?? 'Admin' }}">

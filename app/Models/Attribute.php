@@ -20,10 +20,12 @@ class Attribute extends Model
         'status',
     ];
 
+    protected $appends = ['sort_order'];
+
     protected $casts = [
         'is_global' => 'boolean',
         'is_filterable' => 'boolean',
-        'sort_order' => 'integer',
+        'display_order' => 'integer',
         'status' => 'boolean',
     ];
 

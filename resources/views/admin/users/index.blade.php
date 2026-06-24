@@ -2,15 +2,19 @@
 
 @section('title', 'Manage Users')
 
+@php $isOwner = auth()->user()?->email === 'mkdaraniya@gmail.com'; @endphp
+
 @section('content')
 <div class="content-header d-flex justify-content-between align-items-center mb-3">
     <div>
         <h4 class="fw-bold mb-0">Users</h4>
         <small class="text-muted">Manage all registered users</small>
     </div>
+    @if($isOwner)
     <button type="button" class="btn btn-primary btn-sm" data-open-modal data-url="{{ route('admin.users.create') }}" data-title="Add User">
         <i class="bi bi-plus-lg me-1"></i>Add User
     </button>
+    @endif
 </div>
 
 <div class="card card-dashboard">
@@ -25,7 +29,9 @@
                         <th data-column="status">Status</th>
                         <th data-column="orders">Orders</th>
                         <th data-column="joined">Joined</th>
+                        @if($isOwner)
                         <th data-column="actions" data-orderable="false" data-searchable="false" style="width:100px;">Actions</th>
+                        @endif
                     </tr>
                 </thead>
             </table>
@@ -37,15 +43,19 @@
 @push('scripts')
 <script>
 $(function () {
-    initDataTable('users-table', '{{ route('admin.users.index') }}', [
+    var columns = [
         { data: 'name' },
         { data: 'email' },
         { data: 'role', defaultContent: '-' },
         { data: 'status' },
         { data: 'orders', defaultContent: '0' },
-        { data: 'joined', defaultContent: '-' },
+        { data: 'joined', defaultContent: '-' }
+        @if($isOwner)
+        ,
         { data: 'actions', orderable: false, searchable: false }
-    ], { order: [[0, 'desc']] });
+        @endif
+    ];
+    initDataTable('users-table', '{{ route('admin.users.index') }}', columns, { order: [[0, 'desc']] });
 });
 </script>
 @endpush

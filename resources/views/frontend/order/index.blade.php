@@ -55,11 +55,15 @@
                                             @php
                                                 $statusColors = [
                                                     'pending' => 'warning',
+                                                    'confirmed' => 'info',
                                                     'processing' => 'info',
+                                                    'packed' => 'primary',
                                                     'shipped' => 'primary',
                                                     'delivered' => 'success',
                                                     'cancelled' => 'danger',
+                                                    'returned' => 'warning',
                                                     'refunded' => 'secondary',
+                                                    'failed' => 'danger',
                                                 ];
                                             @endphp
                                             <span class="badge bg-{{ $statusColors[$order->status] ?? 'secondary' }}">

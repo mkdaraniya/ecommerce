@@ -2,9 +2,12 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
@@ -64,6 +67,36 @@ class Handler extends ExceptionHandler
             return response()->view('errors.404', [], 404);
         }
 
+        if ($e instanceof ModelNotFoundException) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Resource not found',
+                ], 404);
+            }
+            return response()->view('errors.404', [], 404);
+        }
+
+        if ($e instanceof AuthorizationException) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This action is unauthorized.',
+                ], 403);
+            }
+            return response()->view('errors.403', [], 403);
+        }
+
+        if ($e instanceof TokenMismatchException) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Your session has expired. Please try again.',
+                ], 419);
+            }
+            return response()->view('errors.419', [], 419);
+        }
+
         if ($e instanceof ThrottleRequestsException) {
             if ($request->expectsJson()) {
                 return response()->json([
@@ -71,6 +104,7 @@ class Handler extends ExceptionHandler
                     'message' => 'Too many requests. Please try again later.',
                 ], 429);
             }
+            return response()->view('errors.429', [], 429);
         }
 
         if ($e instanceof ValidationException) {

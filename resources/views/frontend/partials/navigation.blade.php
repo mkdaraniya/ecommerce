@@ -13,8 +13,8 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}" href="{{ route('products.index') }}">
-                        <i class="fas fa-store"></i> Shop
+                    <a class="nav-link {{ request()->routeIs('products.index') || request()->routeIs('products.show') ? 'active' : '' }}" href="{{ route('products.index') }}">
+                        <i class="fas fa-shopping-bag"></i> Shop
                     </a>
                 </li>
 
@@ -28,7 +28,7 @@
                         @endphp
                         @foreach($parentCategories as $cat)
                             @if($cat->children->count() > 0)
-                                <li class="dropdown dropend">
+                                <li class="dropdown dropdown-submenu">
                                     <a class="dropdown-item dropdown-toggle" href="{{ route('categories.show', $cat->slug) }}">
                                         {{ $cat->name }}
                                     </a>
@@ -64,6 +64,30 @@
                         <i class="fas fa-envelope"></i> Contact
                     </a>
                 </li>
+
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('vendors.*') ? 'active' : '' }}" href="{{ route('vendors.index') }}">
+                        <i class="fas fa-store-alt"></i> Vendors
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    @auth
+                        @if(Auth::user()->isVendor())
+                            <a class="nav-link text-success fw-semibold {{ request()->routeIs('vendor.*') ? 'active' : '' }}" href="{{ route('vendor.dashboard') }}">
+                                <i class="fas fa-store-alt"></i> Vendor Dashboard
+                            </a>
+                        @else
+                            <a class="nav-link text-success fw-semibold" href="{{ route('vendor.dashboard') }}">
+                                <i class="fas fa-store-alt"></i> Vendor Dashboard
+                            </a>
+                        @endif
+                    @else
+                        <a class="nav-link text-success fw-semibold" href="{{ route('login') }}">
+                            <i class="fas fa-store-alt"></i> Start Selling
+                        </a>
+                    @endauth
+                </li>
             </ul>
 
             <ul class="navbar-nav">
@@ -72,13 +96,6 @@
                         <li class="nav-item">
                             <a class="nav-link text-primary" href="{{ route('admin.dashboard') }}">
                                 <i class="fas fa-user-shield"></i> Admin
-                            </a>
-                        </li>
-                    @endif
-                    @if(Auth::user()->hasRole('vendor'))
-                        <li class="nav-item">
-                            <a class="nav-link text-success" href="{{ route('vendor.dashboard') }}">
-                                <i class="fas fa-store-alt"></i> Vendor
                             </a>
                         </li>
                     @endif

@@ -18,7 +18,7 @@ class ProfileController extends Controller
         $vendor = auth()->user()->vendor;
 
         $request->validate([
-            'shop_name' => 'required|string|max:255|unique:vendors,shop_name,' . ($vendor->id ?? 'NULL'),
+            'store_name' => 'required|string|max:255|unique:vendors,store_name,' . ($vendor->id ?? 'NULL'),
             'description' => 'nullable|string',
             'email' => 'required|email|max:255',
             'phone' => 'nullable|string|max:20',

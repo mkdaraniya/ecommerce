@@ -156,9 +156,9 @@ class AccountController extends Controller
             'vendor_id' => $product->vendor_id,
             'rating' => $request->rating,
             'comment' => $request->comment,
-            'is_approved' => false,
+            'is_approved' => true,
         ]);
 
-        return back()->with('success', 'Review submitted successfully and pending approval');
+        return back()->with('success', 'Review submitted successfully');
     }
 }

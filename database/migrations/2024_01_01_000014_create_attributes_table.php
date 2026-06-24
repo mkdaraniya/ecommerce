@@ -17,6 +17,7 @@ return new class extends Migration
             $table->boolean('is_filterable')->default(false);
             $table->boolean('is_required')->default(false);
             $table->integer('display_order')->default(0);
+            $table->string('status')->default('active');
             $table->softDeletes();
             $table->timestamps();
         });

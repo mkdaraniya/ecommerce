@@ -11,11 +11,12 @@ class SendOrderStatusNotification
 {
     public function handle(OrderStatusChanged $event): void
     {
-        $order = $event->order;
+        // Do not send email because this is demo
+        // $order = $event->order;
 
-        Mail::to($order->user->email)
-            ->send(new OrderStatusMail($order, $event->newStatus));
+        // Mail::to($order->user->email)
+        //     ->send(new OrderStatusMail($order, $event->newStatus));
 
-        $order->user->notify(new OrderStatusNotification($order, $event->newStatus, $event->oldStatus));
+        // $order->user->notify(new OrderStatusNotification($order, $event->newStatus, $event->oldStatus));
     }
 }

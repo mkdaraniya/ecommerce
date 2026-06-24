@@ -22,18 +22,24 @@
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-body">
                     <h6 class="fw-bold mb-3">Order Status</h6>
+                    @php
+                        $mainStatuses = ['pending', 'confirmed', 'processing', 'packed', 'shipped', 'delivered'];
+                        $currentIdx = array_search($order->status, $mainStatuses);
+                        $terminalStatuses = ['cancelled', 'returned', 'refunded', 'failed'];
+                        $isTerminal = in_array($order->status, $terminalStatuses);
+                    @endphp
                     <div class="status-timeline d-flex justify-content-between">
-                        @php
-                            $statuses = ['pending', 'processing', 'shipped', 'delivered'];
-                            $currentStatus = array_search($order->status, $statuses);
-                            $cancelled = $order->status === 'cancelled';
-                        @endphp
-                        @foreach($statuses as $index => $status)
-                            <div class="text-center {{ $index <= $currentStatus && !$cancelled ? 'text-primary' : 'text-muted' }}" style="flex:1;">
-                                <div class="status-dot mx-auto mb-2 rounded-circle {{ $index <= $currentStatus && !$cancelled ? 'bg-primary' : 'bg-secondary' }}" style="width:30px;height:30px;line-height:30px;">
-                                    @if($index < $currentStatus)
+                        @foreach($mainStatuses as $index => $status)
+                            @php
+                                $isActive = $currentIdx !== false && $index <= $currentIdx && !$isTerminal;
+                                $isCancelled = $isTerminal && $order->status === 'cancelled';
+                                $isPast = $currentIdx !== false && $index < $currentIdx && !$isTerminal;
+                            @endphp
+                            <div class="text-center {{ $isActive ? 'text-primary' : 'text-muted' }}" style="flex:1;">
+                                <div class="status-dot mx-auto mb-2 rounded-circle {{ $isActive ? 'bg-primary' : 'bg-secondary' }}" style="width:30px;height:30px;line-height:30px;">
+                                    @if($isPast || ($isCancelled && $index === 0))
                                         <i class="fas fa-check text-white"></i>
-                                    @elseif($index == $currentStatus && !$cancelled)
+                                    @elseif($isActive && $index === $currentIdx)
                                         <i class="fas fa-circle text-white" style="font-size:10px;"></i>
                                     @else
                                         <i class="far fa-circle text-white-50"></i>
@@ -42,9 +48,17 @@
                                 <small class="d-block mt-1 text-uppercase fw-semibold">{{ $status }}</small>
                             </div>
                             @if(!$loop->last)
-                                <div class="align-self-center flex-grow-1" style="height:2px;background:{{ $index < $currentStatus && !$cancelled ? '#0d9488' : '#dee2e6' }};margin:0 -1px;"></div>
+                                <div class="align-self-center flex-grow-1" style="height:2px;background:{{ $isPast || ($isCancelled && $index === 0) ? '#0d9488' : '#dee2e6' }};margin:0 -1px;"></div>
                             @endif
                         @endforeach
+                        @if($isTerminal)
+                            <div class="text-center text-danger" style="flex:1;">
+                                <div class="status-dot mx-auto mb-2 rounded-circle bg-danger" style="width:30px;height:30px;line-height:30px;">
+                                    <i class="fas fa-exclamation text-white"></i>
+                                </div>
+                                <small class="d-block mt-1 text-uppercase fw-bold">{{ $order->status }}</small>
+                            </div>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -70,11 +84,15 @@
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center gap-2">
-                                                    <img src="{{ imageUrl($item->product->featured_image, 'product') }}" class="rounded" style="width:50px;height:50px;object-fit:cover;">
+                                                    <img src="{{ $item->product->default_image ?: imageUrl(null, 'product') }}" class="rounded" style="width:50px;height:50px;object-fit:cover;">
                                                     <div>
                                                         <h6 class="mb-0 small">{{ $item->product->name ?? $item->name }}</h6>
-                                                        @if($item->attributes)
-                                                            <small class="text-muted">{{ $item->attributes }}</small>
+                                                        @if($item->variant_attributes)
+                                                            <small class="text-muted d-block">
+                                                                @foreach($item->variant_attributes as $attrName => $attrValue)
+                                                                    <span class="me-2">{{ $attrName }}: <strong>{{ $attrValue }}</strong></span>
+                                                                @endforeach
+                                                            </small>
                                                         @endif
                                                     </div>
                                                 </div>
@@ -141,7 +159,7 @@
                         </div>
                     </div>
 
-                    @if($order->status === 'pending' || $order->status === 'processing')
+                    @if($order->canBeCancelled())
                         <button type="button" class="btn btn-outline-danger w-100" data-confirm-action data-url="{{ route('customer.orders.cancel', $order->id) }}" data-method="POST" data-message="Are you sure you want to cancel this order?">
                             <i class="fas fa-times me-2"></i>Cancel Order
                         </button>

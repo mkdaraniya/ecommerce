@@ -156,7 +156,7 @@
                         <div class="card-body p-5">
                             <h3 class="fw-bold">Become a Vendor</h3>
                             <p>Start selling your products to thousands of customers. Join our marketplace today.</p>
-                            <a href="{{ route('vendor.register') }}" class="btn btn-light btn-lg px-4">Register Now</a>
+                            <a href="{{ route('login') }}" class="btn btn-light btn-lg px-4">Sign In</a>
                         </div>
                     </div>
                 </div>

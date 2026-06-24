@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\Vendor;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -43,11 +44,15 @@ class VendorRegisterController extends Controller
                 'description' => $request->store_description,
                 'email' => $request->email,
                 'phone' => $request->phone,
-                'status' => 'pending',
+                'status' => 'active',
             ]);
 
+            $vendorRole = Role::where('slug', 'vendor')->first();
+            if ($vendorRole) {
+                $user->roles()->syncWithoutDetaching([$vendorRole->id]);
+            }
         });
 
-        return redirect()->route('login')->with('success', 'Vendor registration submitted! Please wait for admin approval.');
+        return redirect()->route('login')->with('success', 'Vendor registration successful! Please login to access your dashboard.');
     }
 }

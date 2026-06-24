@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('module')->nullable();
             $table->string('action')->nullable();
             $table->string('reference_type')->nullable();
-            $table->bigInteger('reference_id')->unsigned()->nullable();
+            $table->string('reference_id')->nullable();
             $table->string('ip_address', 45)->nullable();
             $table->text('user_agent')->nullable();
             $table->timestamps();

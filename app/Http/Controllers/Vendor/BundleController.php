@@ -12,10 +12,7 @@ class BundleController extends Controller
 {
     public function index()
     {
-        $bundles = auth()->user()->vendor->products()->first()?->bundles()
-            ?? collect();
-
-        $bundles = Bundle::whereHas('product', fn($q) => $q->where('vendor_id', auth()->user()->vendor_id))
+        $bundles = Bundle::whereHas('product', fn($q) => $q->where('vendor_id', auth()->user()->vendor->id))
             ->with(['product', 'items'])
             ->latest()
             ->paginate(config('marketplace.pagination.admin_per_page'));
@@ -43,19 +40,24 @@ class BundleController extends Controller
             'items.*.quantity' => 'required|integer|min:1',
         ]);
 
+        $item = $request->items[0];
         $bundle = Bundle::create([
+            'product_id' => $item['product_id'],
             'name' => $request->name,
-            'slug' => Str::slug($request->name),
+            'slug' => generateUniqueSlug(Bundle::class, $request->name),
             'description' => $request->description,
             'discount_type' => $request->discount_type,
             'discount_value' => $request->discount_value,
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
-            'is_active' => $request->boolean('is_active', true),
+            'status' => $request->status ?? 'active',
         ]);
 
         foreach ($request->items as $item) {
-            $bundle->items()->create($item);
+            $bundle->items()->create([
+                'product_id' => $item['product_id'],
+                'quantity' => $item['quantity'] ?? 1,
+            ]);
         }
 
         return redirect()->route('vendor.bundles.index')->with('success', 'Bundle created successfully');
@@ -84,19 +86,25 @@ class BundleController extends Controller
             'items.*.quantity' => 'required|integer|min:1',
         ]);
 
+        $item = $request->items[0];
         $bundle->update([
+            'product_id' => $item['product_id'],
             'name' => $request->name,
+            'slug' => generateUniqueSlug(Bundle::class, $request->name, $id),
             'description' => $request->description,
             'discount_type' => $request->discount_type,
             'discount_value' => $request->discount_value,
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
-            'is_active' => $request->boolean('is_active', true),
+            'status' => $request->status ?? 'active',
         ]);
 
         $bundle->items()->delete();
         foreach ($request->items as $item) {
-            $bundle->items()->create($item);
+            $bundle->items()->create([
+                'product_id' => $item['product_id'],
+                'quantity' => $item['quantity'] ?? 1,
+            ]);
         }
 
         return redirect()->route('vendor.bundles.index')->with('success', 'Bundle updated successfully');
@@ -104,7 +112,9 @@ class BundleController extends Controller
 
     public function destroy($id)
     {
-        Bundle::findOrFail($id)->delete();
-        return redirect()->route('vendor.bundles.index')->with('success', 'Bundle deleted successfully');
+        return $this->tryCatch(function () use ($id) {
+            Bundle::findOrFail($id)->delete();
+            return $this->successResponse(null, 'Bundle deleted successfully');
+        });
     }
 }

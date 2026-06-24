@@ -27,15 +27,17 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Slug</label>
-                                <input type="text" name="slug" class="form-control" value="{{ old('slug', $product->slug ?? '') }}">
+                                <input type="text" name="slug" class="form-control" value="{{ old('slug', $product->slug ?? '') }}" placeholder="e.g. my-product-name">
+                                <small class="text-muted">Leave empty to auto-generate from product name</small>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">SKU</label>
-                                <input type="text" name="sku" class="form-control" value="{{ old('sku', $product->sku ?? '') }}">
+                                <input type="text" name="sku" class="form-control" value="{{ old('sku', $product->sku ?? '') }}" placeholder="e.g. IPHN-15-BLK-256">
+                                <small class="text-muted">Unique product identifier. Example: <code>IPHN-15-BLK-256</code></small>
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Short Description</label>
-                                <textarea name="short_description" class="form-control" rows="2">{{ old('short_description', $product->short_description ?? '') }}</textarea>
+                                <textarea name="short_description" class="form-control" rows="2" placeholder="Brief product summary shown in listings (max 200 chars recommended)">{{ old('short_description', $product->short_description ?? '') }}</textarea>
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Description</label>
@@ -51,20 +53,38 @@
                     <div class="card-body">
                         <div class="mb-3">
                             <label class="form-label">Featured Image</label>
-                            <input type="file" name="featured_image" class="form-control">
+                            <input type="file" name="featured_image" id="featuredImage" class="form-control">
                             @if(isset($product) && $product->default_image)
-                                <div class="mt-2">
+                                @php $featImg = $product->images()->where('is_default', true)->first(); @endphp
+                                @if($featImg)
+                                <div class="mt-2 d-flex align-items-start gap-2">
                                     <img src="{{ $product->default_image }}" class="rounded" style="max-height:100px;">
+                                    <button type="button" class="btn btn-sm btn-outline-danger"
+                                        data-confirm-delete
+                                        data-url="{{ route('admin.products.image.delete', $featImg->id) }}"
+                                        data-message="Delete this image?">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
                                 </div>
+                                @endif
                             @endif
                         </div>
                         <div>
                             <label class="form-label">Additional Images</label>
-                            <input type="file" name="images[]" class="form-control" multiple>
+                            <input type="file" name="images[]" id="additionalImages" class="form-control" multiple>
                             @if(isset($product) && $product->images->count() > 0)
-                                <div class="d-flex gap-2 mt-2">
-                                    @foreach($product->images as $img)
-                                        <img src="{{ asset($img->path) }}" class="rounded" style="width:60px;height:60px;object-fit:cover;">
+                                <div class="d-flex gap-2 mt-2 flex-wrap">
+                                    @foreach($product->images->where('is_default', false) as $img)
+                                        <div class="position-relative">
+                                            <img src="{{ $img->image_url }}" class="rounded border" style="width:60px;height:60px;object-fit:cover;">
+                                            <button type="button" class="btn btn-sm btn-outline-danger rounded-circle p-0 position-absolute top-0 end-0"
+                                                style="width:18px;height:18px;font-size:9px;line-height:18px;"
+                                                data-confirm-delete
+                                                data-url="{{ route('admin.products.image.delete', $img->id) }}"
+                                                data-message="Delete this image?">
+                                                <i class="bi bi-x"></i>
+                                            </button>
+                                        </div>
                                     @endforeach
                                 </div>
                             @endif
@@ -92,6 +112,7 @@
                                     <input type="number" step="0.01" name="compare_price" class="form-control"
                                         value="{{ old('compare_price', $product->compare_price ?? '') }}">
                                 </div>
+                                <small class="text-muted">Original/retail price — shown with strikethrough to highlight discount</small>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">Cost Price</label>
@@ -100,6 +121,7 @@
                                     <input type="number" step="0.01" name="cost_price" class="form-control"
                                         value="{{ old('cost_price', $product->cost_price ?? '') }}">
                                 </div>
+                                <small class="text-muted">Your purchase cost (not visible to customers). Used for profit calculation.</small>
                             </div>
                         </div>
                     </div>
@@ -111,16 +133,19 @@
                         <div class="row g-3">
                             <div class="col-md-4">
                                 <label class="form-label">Stock Quantity</label>
-                                <input type="number" name="stock" class="form-control" value="{{ old('stock', $product->stock ?? 0) }}">
+                                <input type="number" name="stock_quantity" class="form-control" value="{{ old('stock_quantity', $product->stock_qty ?? 0) }}" placeholder="0">
+                                <small class="text-muted">Current available stock count. Set to 0 for out-of-stock items.</small>
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">Low Stock Threshold</label>
-                                <input type="number" name="low_stock_threshold" class="form-control" value="{{ old('low_stock_threshold', $product->low_stock_threshold ?? 5) }}">
+                                <input type="number" name="low_stock_threshold" class="form-control" value="{{ old('low_stock_threshold', $product->low_stock_threshold ?? 5) }}" placeholder="5">
+                                <small class="text-muted">Get notified when stock reaches or drops below this number</small>
                             </div>
                             <div class="col-md-4 d-flex align-items-end">
                                 <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="track_stock" id="trackStock" value="1"
-                                        {{ old('track_stock', $product->track_stock ?? true) ? 'checked' : '' }}>
+                                    <input type="hidden" name="track_inventory" value="0">
+                                    <input class="form-check-input" type="checkbox" name="track_inventory" id="trackStock" value="1"
+                                        {{ old('track_inventory', $product->is_stock_tracked ?? true) ? 'checked' : '' }}>
                                     <label class="form-check-label" for="trackStock">Track Stock</label>
                                 </div>
                             </div>
@@ -133,50 +158,61 @@
                     <div class="card-body">
                         <div class="mb-3">
                             <label class="form-label">Attributes</label>
+                            <small class="text-muted d-block mb-2">Select product attributes from the global list. Managed in <a href="{{ route('admin.attributes.index') }}" target="_blank">Attributes</a>.</small>
+                            @php
+                                $globalAttributes = \App\Models\Attribute::active()->with('values')->orderBy('display_order')->get();
+                                $productAttrIds = isset($product) ? $product->attributes->pluck('attribute_id')->toArray() : [];
+                                $productAttrMap = isset($product) ? $product->attributes->keyBy('attribute_id') : collect();
+                            @endphp
                             <div id="attributesContainer">
-                                @if(isset($product) && $product->attributes->count() > 0)
-                                    @foreach($product->attributes->groupBy('name') as $attrName => $attrs)
-                                        <div class="row g-2 mb-2 attribute-row">
-                                            <div class="col-md-3">
-                                                <input type="text" name="attribute_names[]" class="form-control form-control-sm" value="{{ $attrName }}" placeholder="Name (e.g. Size)">
+                                @foreach($globalAttributes as $globalAttr)
+                                    @php
+                                        $selectedIds = [];
+                                        $usedForVariations = false;
+                                        if ($pa = $productAttrMap->get($globalAttr->id)) {
+                                            $selectedIds = $pa->values->pluck('attribute_value_id')->toArray();
+                                            $usedForVariations = $pa->is_used_for_variations;
+                                        }
+                                    @endphp
+                                    <div class="card mb-2 border">
+                                        <div class="card-header bg-light py-2 d-flex justify-content-between align-items-center">
+                                            <div class="form-check">
+                                                <input class="form-check-input attribute-select" type="checkbox" name="selected_attributes[]" value="{{ $globalAttr->id }}"
+                                                    id="attr_{{ $globalAttr->id }}" {{ in_array($globalAttr->id, $productAttrIds) ? 'checked' : '' }}>
+                                                <label class="form-check-label fw-semibold small" for="attr_{{ $globalAttr->id }}">
+                                                    {{ $globalAttr->name }}
+                                                    @if($globalAttr->is_filterable)
+                                                        <span class="badge bg-info ms-1">Filterable</span>
+                                                    @endif
+                                                </label>
                                             </div>
-                                            <div class="col-md-7">
-                                                <input type="text" name="attribute_values[]" class="form-control form-control-sm" value="{{ $attrs->pluck('value')->implode(', ') }}" placeholder="Values (comma separated)">
-                                            </div>
-                                            <div class="col-md-2">
-                                                <button type="button" class="btn btn-sm btn-outline-danger remove-attribute"><i class="bi bi-trash"></i></button>
+                                            <div class="form-check form-switch">
+                                                <input class="form-check-input use-for-variations" type="checkbox" name="use_for_variations[{{ $globalAttr->id }}]" value="1"
+                                                    id="variation_{{ $globalAttr->id }}" {{ $usedForVariations ? 'checked' : '' }}>
+                                                <label class="form-check-label small text-muted" for="variation_{{ $globalAttr->id }}">Use for variants</label>
                                             </div>
                                         </div>
-                                    @endforeach
-                                @endif
-                                <div class="row g-2 mb-2 attribute-row">
-                                    <div class="col-md-3">
-                                        <input type="text" name="attribute_names[]" class="form-control form-control-sm" placeholder="Name (e.g. Size)">
+                                        <div class="card-body py-2 attribute-values {{ in_array($globalAttr->id, $productAttrIds) ? '' : 'd-none' }}" id="values_{{ $globalAttr->id }}">
+                                            @foreach($globalAttr->values as $attrVal)
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="checkbox" name="attribute_values[{{ $globalAttr->id }}][]" value="{{ $attrVal->id }}"
+                                                        id="val_{{ $globalAttr->id }}_{{ $attrVal->id }}"
+                                                        {{ in_array($attrVal->id, $selectedIds) ? 'checked' : '' }}>
+                                                    <label class="form-check-label small" for="val_{{ $globalAttr->id }}_{{ $attrVal->id }}">
+                                                        @if($globalAttr->type === 'color' && $attrVal->color_code)
+                                                            <span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:{{ $attrVal->color_code }};"></span>
+                                                        @endif
+                                                        {{ $attrVal->label ?: $attrVal->value }}
+                                                    </label>
+                                                </div>
+                                            @endforeach
+                                        </div>
                                     </div>
-                                    <div class="col-md-7">
-                                        <input type="text" name="attribute_values[]" class="form-control form-control-sm" placeholder="Values (comma separated)">
-                                    </div>
-                                    <div class="col-md-2">
-                                        <button type="button" class="btn btn-sm btn-outline-danger remove-attribute"><i class="bi bi-trash"></i></button>
-                                    </div>
-                                </div>
+                                @endforeach
                             </div>
-                            <button type="button" class="btn btn-sm btn-outline-primary mt-2" id="addAttribute">
-                                <i class="bi bi-plus me-1"></i>Add Attribute
-                            </button>
                         </div>
 
-                        <hr>
-                        <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" name="has_variants" id="hasVariants" value="1"
-                                {{ old('has_variants', $product->has_variants ?? false) ? 'checked' : '' }}>
-                            <label class="form-check-label fw-semibold" for="hasVariants">This product has variants</label>
-                        </div>
-
-                        <div id="variantsSection" class="{{ (old('has_variants', $product->has_variants ?? false)) ? '' : 'd-none' }}">
-                            <label class="form-label">Variants (JSON format with price, stock, sku)</label>
-                            <textarea name="variants" class="form-control font-monospace" rows="4" placeholder='[{"name":"Red / S","price":29.99,"stock":10,"sku":"RED-S"}]'>{{ old('variants', $product->variants ?? '') }}</textarea>
-                        </div>
+                        @include('admin.partials.variant-builder')
                     </div>
                 </div>
 
@@ -186,11 +222,8 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label">Meta Title</label>
-                                <input type="text" name="meta_title" class="form-control" value="{{ old('meta_title', $product->meta_title ?? '') }}">
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label">Meta Keywords</label>
-                                <input type="text" name="meta_keywords" class="form-control" value="{{ old('meta_keywords', $product->meta_keywords ?? '') }}">
+                                <input type="text" name="meta_title" class="form-control" value="{{ old('meta_title', $product->meta_title ?? '') }}" placeholder="e.g. Buy iPhone 15 Pro Max - TechGadget Store">
+                                <small class="text-muted">SEO title (60-70 chars recommended). Defaults to product name if empty.</small>
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Meta Description</label>
@@ -243,9 +276,12 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="mb-3">
-                            <label class="form-label">Tags</label>
-                            <input type="text" name="tags" class="form-control" value="{{ old('tags', $product->tags ?? '') }}" placeholder="Comma separated">
+                            <input type="hidden" name="type" value="simple">
+                            <div class="mb-3">
+                                <label class="form-label">Tags</label>
+                                <input type="text" name="tags" class="form-control" value="{{ old('tags', $product->relationLoaded('tags') ? $product->tags->pluck('name')->implode(', ') : '') }}" placeholder="e.g. electronics, sale, trending">
+                                <small class="text-muted">Comma separated. Example: <code>electronics, sale, trending, new arrival</code></small>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -254,16 +290,19 @@
                     <div class="card-header bg-white"><h6 class="mb-0 fw-bold">Badges</h6></div>
                     <div class="card-body">
                         <div class="form-check mb-2">
+                            <input type="hidden" name="is_featured" value="0">
                             <input class="form-check-input" type="checkbox" name="is_featured" id="isFeatured" value="1"
                                 {{ old('is_featured', $product->is_featured ?? false) ? 'checked' : '' }}>
                             <label class="form-check-label" for="isFeatured">Featured Product</label>
                         </div>
                         <div class="form-check mb-2">
+                            <input type="hidden" name="is_new" value="0">
                             <input class="form-check-input" type="checkbox" name="is_new" id="isNew" value="1"
                                 {{ old('is_new', $product->is_new ?? false) ? 'checked' : '' }}>
                             <label class="form-check-label" for="isNew">New Product</label>
                         </div>
                         <div class="form-check mb-2">
+                            <input type="hidden" name="is_bestseller" value="0">
                             <input class="form-check-input" type="checkbox" name="is_bestseller" id="isBestseller" value="1"
                                 {{ old('is_bestseller', $product->is_bestseller ?? false) ? 'checked' : '' }}>
                             <label class="form-check-label" for="isBestseller">Best Seller</label>
@@ -275,13 +314,9 @@
                     <div class="card-header bg-white"><h6 class="mb-0 fw-bold">Shipping</h6></div>
                     <div class="card-body">
                         <div class="row g-2">
-                            <div class="col-6">
+                            <div class="col-12">
                                 <label class="form-label small">Weight (kg)</label>
                                 <input type="number" step="0.01" name="weight" class="form-control" value="{{ old('weight', $product->weight ?? '') }}">
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label small">Dimensions</label>
-                                <input type="text" name="dimensions" class="form-control" value="{{ old('dimensions', $product->dimensions ?? '') }}" placeholder="LxWxH">
                             </div>
                         </div>
                     </div>
@@ -298,32 +333,56 @@
     </form>
 @endsection
 
-@section('scripts')
+@push('scripts')
     <script>
-        document.getElementById('addAttribute')?.addEventListener('click', function() {
-            let container = document.getElementById('attributesContainer');
-            let row = document.createElement('div');
-            row.className = 'row g-2 mb-2 attribute-row';
-            row.innerHTML = `
-                <div class="col-md-3">
-                    <input type="text" name="attribute_names[]" class="form-control form-control-sm" placeholder="Name">
-                </div>
-                <div class="col-md-7">
-                    <input type="text" name="attribute_values[]" class="form-control form-control-sm" placeholder="Values (comma separated)">
-                </div>
-                <div class="col-md-2">
-                    <button type="button" class="btn btn-sm btn-outline-danger remove-attribute"><i class="bi bi-trash"></i></button>
-                </div>`;
-            container.appendChild(row);
-            row.querySelector('.remove-attribute').addEventListener('click', function() { row.remove(); });
+        document.querySelectorAll('.attribute-select').forEach(function(cb) {
+            cb.addEventListener('change', function() {
+                var valuesDiv = document.getElementById('values_' + this.value);
+                if (valuesDiv) {
+                    valuesDiv.classList.toggle('d-none', !this.checked);
+                }
+            });
         });
 
-        document.querySelectorAll('.remove-attribute').forEach(btn => {
-            btn.addEventListener('click', function() { this.closest('.attribute-row').remove(); });
+        document.getElementById('featuredImage')?.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    let preview = document.getElementById('featuredPreview');
+                    if (!preview) {
+                        preview = document.createElement('img');
+                        preview.id = 'featuredPreview';
+                        preview.className = 'rounded mt-2';
+                        preview.style.maxHeight = '100px';
+                        document.getElementById('featuredImage').parentNode.appendChild(preview);
+                    }
+                    preview.src = ev.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
         });
 
-        document.getElementById('hasVariants')?.addEventListener('change', function() {
-            document.getElementById('variantsSection').classList.toggle('d-none', !this.checked);
+        document.getElementById('additionalImages')?.addEventListener('change', function(e) {
+            const container = document.getElementById('additionalPreviews') || (() => {
+                const c = document.createElement('div');
+                c.id = 'additionalPreviews';
+                c.className = 'd-flex gap-2 mt-2 flex-wrap';
+                document.getElementById('additionalImages').parentNode.appendChild(c);
+                return c;
+            })();
+            container.innerHTML = '';
+            Array.from(e.target.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(ev) {
+                    const img = document.createElement('img');
+                    img.src = ev.target.result;
+                    img.style.cssText = 'width:60px;height:60px;object-fit:cover;';
+                    img.className = 'rounded border';
+                    container.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
         });
     </script>
-@endsection
+@endpush

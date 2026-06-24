@@ -86,23 +86,21 @@ Route::get('/product/quick-view/{id}', [ProductController::class, 'getQuickView'
 Route::get('/brands', [\App\Http\Controllers\Frontend\BrandController::class, 'index'])->name('brands.index');
 Route::get('/brands/{slug}', [\App\Http\Controllers\Frontend\BrandController::class, 'show'])->name('brands.show');
 
-Route::get('/vendors', function () {
-    return redirect()->route('products.index');
-})->name('vendors.index');
+Route::get('/vendors', [VendorController::class, 'index'])->name('vendors.index');
 Route::get('/shop/{slug}', [VendorController::class, 'show'])->name('vendors.show');
 
 Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::get('/cart/count', [CartController::class, 'count'])->name('cart.count');
-Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add');
-Route::post('/cart/update/{id}', [CartController::class, 'update'])->name('cart.update');
+Route::post('/cart/add', [CartController::class, 'add'])->name('cart.add')->middleware('throttle:10,1');
+Route::post('/cart/update/{id}', [CartController::class, 'update'])->name('cart.update')->middleware('throttle:10,1');
 Route::post('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
 Route::post('/cart/clear', [CartController::class, 'clear'])->name('cart.clear');
-Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply');
+Route::post('/cart/coupon', [CartController::class, 'applyCoupon'])->name('cart.coupon.apply')->middleware('throttle:5,1');
 Route::post('/cart/coupon/remove', [CartController::class, 'removeCoupon'])->name('cart.coupon.remove');
 Route::post('/cart/restore-session', [CartController::class, 'restoreSession'])->name('cart.restore-session');
 
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process');
+Route::post('/checkout/process', [CheckoutController::class, 'process'])->name('checkout.process')->middleware('throttle:5,1');
 Route::get('/checkout/success/{orderId}', [CheckoutController::class, 'success'])->name('checkout.success');
 Route::get('/checkout/cancel', [CheckoutController::class, 'cancel'])->name('checkout.cancel');
 
@@ -120,7 +118,7 @@ Route::get('/search', [SearchController::class, 'index'])->name('search');
 Route::get('/search/{keyword}', [SearchController::class, 'index'])->name('search.keyword');
 
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
-Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
+Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit')->middleware('throttle:3,1');
 
 /*
 |--------------------------------------------------------------------------
@@ -129,11 +127,12 @@ Route::post('/contact', [ContactController::class, 'submit'])->name('contact.sub
 */
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login.post');
-    Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
-    Route::post('/register', [RegisterController::class, 'register'])->name('register.post');
+    Route::post('/login', [LoginController::class, 'login'])->name('login.post')->middleware('throttle:5,1');
+    // Demo site: registration disabled
+    // Route::get('/register', [RegisterController::class, 'showRegistrationForm'])->name('register');
+    // Route::post('/register', [RegisterController::class, 'register'])->name('register.post')->middleware('throttle:3,1');
     Route::get('/password/reset', [ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
-    Route::post('/password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::post('/password/email', [ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email')->middleware('throttle:3,1');
     Route::get('/password/reset/{token}', [ResetPasswordController::class, 'showResetForm'])->name('password.reset');
     Route::post('/password/reset', [ResetPasswordController::class, 'reset'])->name('password.update');
 });
@@ -167,8 +166,9 @@ Route::get('/lang/{code}', function ($code) {
 | Vendor Registration (Public)
 |--------------------------------------------------------------------------
 */
-Route::get('/vendor/register', [App\Http\Controllers\Frontend\VendorRegisterController::class, 'showForm'])->name('vendor.register');
-Route::post('/vendor/register', [App\Http\Controllers\Frontend\VendorRegisterController::class, 'register'])->name('vendor.register.post');
+// Demo site: vendor registration disabled
+// Route::get('/vendor/register', [App\Http\Controllers\Frontend\VendorRegisterController::class, 'showForm'])->name('vendor.register');
+// Route::post('/vendor/register', [App\Http\Controllers\Frontend\VendorRegisterController::class, 'register'])->name('vendor.register.post');
 
 /*
 |--------------------------------------------------------------------------
@@ -231,6 +231,7 @@ Route::middleware(['auth', 'is.admin'])->prefix('admin')->name('admin.')->group(
     Route::resource('roles', AdminRoleController::class);
     Route::resource('permissions', AdminPermissionController::class);
     Route::resource('products', AdminProductController::class);
+    Route::delete('products/image/delete/{id}', [AdminProductController::class, 'deleteImage'])->name('products.image.delete');
     Route::resource('categories', AdminCategoryController::class);
     Route::post('categories/reorder', [AdminCategoryController::class, 'reorder'])->name('categories.reorder');
     Route::resource('brands', AdminBrandController::class);
@@ -305,6 +306,7 @@ Route::middleware(['auth', 'is.vendor', 'vendor.active'])->prefix('vendor')->nam
     Route::post('/profile', [VendorProfileController::class, 'update'])->name('profile.update');
 
     Route::resource('products', VendorProductController::class);
+    Route::delete('products/image/delete/{id}', [VendorProductController::class, 'deleteImage'])->name('products.image.delete');
     Route::resource('bundles', VendorBundleController::class);
 
     Route::get('/inventory', [VendorInventoryController::class, 'index'])->name('inventory.index');

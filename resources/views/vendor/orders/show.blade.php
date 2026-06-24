@@ -44,14 +44,14 @@
         <div class="card card-vendor mt-3">
             <div class="card-header bg-white"><h6 class="mb-0 fw-bold">Order Timeline</h6></div>
             <div class="card-body">
-                @forelse($order->statusHistories ?? [] as $history)
+                @forelse($order->statuses ?? [] as $history)
                     <div class="d-flex gap-3 mb-3">
                         <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center flex-shrink-0" style="width:32px;height:32px;">
                             <i class="bi bi-check" style="font-size:14px;"></i>
                         </div>
                         <div>
                             <p class="mb-0 fw-semibold">{{ ucfirst($history->status) }}</p>
-                            <small class="text-muted">{{ $history->created_at->format('M d, Y h:i A') }}</small>
+                            <small class="text-muted">{{ $history->created_at?->format('M d, Y h:i A') ?: 'N/A' }}</small>
                         </div>
                     </div>
                 @empty
@@ -103,8 +103,9 @@
         <div class="card card-vendor mt-3">
             <div class="card-header bg-white"><h6 class="mb-0 fw-bold">Customer</h6></div>
             <div class="card-body">
-                <p class="mb-1 fw-semibold">{{ $order->shipping_name ?? $order->user->name ?? 'N/A' }}</p>
-                <small class="d-block text-muted">{{ $order->shipping_address ?? '' }}</small>
+                <p class="mb-1 fw-semibold">{{ $order->shipping_name ?: ($order->user->name ?? 'N/A') }}</p>
+                <small class="d-block text-muted">{{ $order->shipping_address_line1 ?? '' }}</small>
+                @if($order->shipping_address_line2)<small class="d-block text-muted">{{ $order->shipping_address_line2 }}</small>@endif
                 <small class="d-block text-muted">{{ $order->shipping_city ?? '' }}, {{ $order->shipping_state ?? '' }} {{ $order->shipping_zip ?? '' }}</small>
                 <small class="d-block text-muted">{{ $order->shipping_phone ?? '' }}</small>
             </div>

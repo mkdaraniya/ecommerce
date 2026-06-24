@@ -9,7 +9,7 @@ class OrderStatus extends Model
 {
     use HasFactory;
 
-    public $timestamps = false;
+    const UPDATED_AT = null;
 
     protected $fillable = [
         'order_id',
@@ -18,6 +18,16 @@ class OrderStatus extends Model
         'reason',
         'changed_by',
     ];
+
+    public function getStatusAttribute()
+    {
+        return $this->new_status;
+    }
+
+    public function getCommentAttribute()
+    {
+        return $this->reason;
+    }
 
     public function order()
     {

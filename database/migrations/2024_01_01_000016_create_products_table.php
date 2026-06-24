@@ -13,6 +13,7 @@ return new class extends Migration
             $table->bigInteger('vendor_id')->unsigned()->nullable();
             $table->bigInteger('brand_id')->unsigned()->nullable();
             $table->string('type')->default('simple');
+            $table->boolean('has_variants')->default(false);
             $table->string('name');
             $table->string('slug')->unique();
             $table->text('short_description')->nullable();
@@ -35,6 +36,7 @@ return new class extends Migration
             $table->integer('low_stock_threshold')->nullable();
             $table->boolean('is_featured')->default(false);
             $table->boolean('is_bestseller')->default(false);
+            $table->integer('total_sales')->default(0);
             $table->boolean('is_new')->default(true);
             $table->boolean('is_returns_allowed')->default(true);
             $table->string('meta_title')->nullable();

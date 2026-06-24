@@ -14,7 +14,7 @@ return new class extends Migration
             $table->bigInteger('product_id')->unsigned();
             $table->bigInteger('variant_id')->unsigned()->nullable();
             $table->string('reference_type')->nullable();
-            $table->bigInteger('reference_id')->unsigned()->nullable();
+            $table->string('reference_id')->nullable();
             $table->integer('quantity_before')->default(0);
             $table->integer('quantity_after')->default(0);
             $table->integer('quantity_change');

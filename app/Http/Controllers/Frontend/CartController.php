@@ -37,6 +37,7 @@ class CartController extends Controller
             'product_id' => 'required|exists:products,id',
             'variant_id' => 'nullable|exists:product_variants,id',
             'quantity' => 'required|integer|min:1|max:100',
+            'attributes' => 'nullable|array',
         ]);
 
         $product = Product::active()->visible()->findOrFail($request->product_id);
@@ -45,11 +46,28 @@ class CartController extends Controller
             return back()->withErrors(['quantity' => "Maximum order quantity is {$product->max_order_qty}"]);
         }
 
+        $variantId = $request->variant_id;
+        $selectedAttributes = $request->input('attributes', []);
+
+        if (!$variantId && !empty($selectedAttributes)) {
+            $variantId = $this->resolveVariantId($product, $selectedAttributes);
+        }
+
         $cart = $this->cartService->getOrCreateCart();
-        $variant = $request->variant_id ? ProductVariant::find($request->variant_id) : null;
+        $variant = $variantId ? ProductVariant::with('attributes.attribute', 'attributes.attributeValue')->find($variantId) : null;
+
+        // Build attributes JSON for this cart item (variant attribute name => value pairs)
+        $attributesJson = null;
+        if ($variant && $variant->attributes->count() > 0) {
+            $attributesJson = $variant->attributes->mapWithKeys(function ($va) {
+                return [$va->attribute->name => $va->attributeValue->value];
+            })->toArray();
+        } elseif (!empty($selectedAttributes)) {
+            $attributesJson = $selectedAttributes;
+        }
 
         $existingItem = $cart->items()->where('product_id', $product->id)
-            ->where('variant_id', $request->variant_id)
+            ->where('variant_id', $variantId)
             ->first();
 
         if ($existingItem) {
@@ -59,7 +77,7 @@ class CartController extends Controller
                 'total' => $existingItem->subtotal + $existingItem->tax_total,
             ]);
         } else {
-            $unitPrice = $variant ? $variant->price : $product->price;
+            $unitPrice = $variant ? ($variant->price ?: $product->price) : $product->price;
             $tax = 0;
             if (config('marketplace.tax.enabled') && $product->is_taxable) {
                 $taxRate = config('marketplace.tax.default_rate');
@@ -69,13 +87,14 @@ class CartController extends Controller
             CartItem::create([
                 'cart_id' => $cart->id,
                 'product_id' => $product->id,
-                'variant_id' => $request->variant_id,
+                'variant_id' => $variantId,
                 'vendor_id' => $product->vendor_id,
                 'quantity' => $request->quantity,
                 'unit_price' => $unitPrice,
                 'subtotal' => $unitPrice * $request->quantity,
                 'tax_total' => $tax,
                 'total' => ($unitPrice * $request->quantity) + $tax,
+                'attributes' => $attributesJson,
             ]);
         }
 
@@ -86,6 +105,34 @@ class CartController extends Controller
         }
 
         return redirect()->route('cart.index')->with('success', 'Item added to cart');
+    }
+
+    private function resolveVariantId($product, array $selectedAttributes): ?int
+    {
+        if (empty($selectedAttributes)) {
+            return null;
+        }
+
+        $variants = $product->variants()->with('attributes.attribute', 'attributes.attributeValue')->get();
+
+        foreach ($variants as $variant) {
+            $matchesAll = true;
+            foreach ($selectedAttributes as $attrName => $attrValue) {
+                $found = $variant->attributes->contains(function ($va) use ($attrName, $attrValue) {
+                    return strtolower($va->attribute->name) === strtolower($attrName)
+                        && strtolower($va->attributeValue->value) === strtolower($attrValue);
+                });
+                if (!$found) {
+                    $matchesAll = false;
+                    break;
+                }
+            }
+            if ($matchesAll) {
+                return $variant->id;
+            }
+        }
+
+        return null;
     }
 
     public function update(Request $request, $id)

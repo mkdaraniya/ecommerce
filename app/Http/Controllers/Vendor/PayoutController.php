@@ -4,22 +4,22 @@ namespace App\Http\Controllers\Vendor;
 
 use App\Http\Controllers\Controller;
 use App\Models\VendorPayout;
+use App\Services\Vendor\VendorPayoutService;
 
 class PayoutController extends Controller
 {
-    public function index()
+    public function index(VendorPayoutService $payoutService)
     {
-        $payouts = VendorPayout::where('vendor_id', auth()->user()->vendor->id)
+        $vendor = auth()->user()->vendor;
+
+        $payouts = VendorPayout::where('vendor_id', $vendor->id)
             ->latest()
             ->paginate(config('marketplace.pagination.admin_per_page'));
 
-        $balance = VendorPayout::where('vendor_id', auth()->user()->vendor->id)
-            ->where('status', 'paid')
-            ->sum('total');
-
-        $pendingAmount = VendorPayout::where('vendor_id', auth()->user()->vendor->id)
+        $balance = $payoutService->getPendingAmount($vendor);
+        $pendingAmount = VendorPayout::where('vendor_id', $vendor->id)
             ->where('status', 'pending')
-            ->sum('total');
+            ->sum('amount');
 
         return view('vendor.payouts.index', compact('payouts', 'balance', 'pendingAmount'));
     }

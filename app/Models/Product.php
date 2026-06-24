@@ -14,6 +14,7 @@ class Product extends Model
         'vendor_id',
         'brand_id',
         'type',
+        'has_variants',
         'name',
         'slug',
         'short_description',
@@ -70,6 +71,7 @@ class Product extends Model
         'track_inventory' => 'boolean',
         'low_stock_threshold' => 'integer',
         'is_featured' => 'boolean',
+        'has_variants' => 'boolean',
         'is_bestseller' => 'boolean',
         'total_sales' => 'integer',
         'is_new' => 'boolean',
@@ -80,6 +82,11 @@ class Product extends Model
     public function vendor()
     {
         return $this->belongsTo(Vendor::class);
+    }
+
+    public function bundle()
+    {
+        return $this->hasOne(Bundle::class);
     }
 
     public function brand()
@@ -166,7 +173,8 @@ class Product extends Model
     public function scopeInStock($query)
     {
         return $query->where(function ($q) {
-            $q->where('is_stock_tracked', false)
+            $q->whereIn('type', ['variable', 'bundle'])
+                ->orWhere('is_stock_tracked', false)
                 ->orWhere('stock_qty', '>', 0);
         });
     }
@@ -206,6 +214,11 @@ class Product extends Model
             return $image->image_url;
         }
         return null;
+    }
+
+    public function getFeaturedImageAttribute()
+    {
+        return $this->default_image;
     }
 
     public function getFinalPriceAttribute()

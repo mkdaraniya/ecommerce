@@ -19,10 +19,9 @@ class AttributeController extends Controller
             return $this->getDataTableData(
                 Attribute::withCount('values'),
                 $request,
-                ['id', 'name', 'type', 'values_count', 'sort_order', 'status'],
+                ['id', 'name', 'type', 'values_count', 'display_order', 'status'],
                 ['name'],
                 function ($attribute) {
-                    $attribute->sort_order = $attribute->display_order;
                     $attribute->type_html = '<span class="badge bg-info badge-status">' . ucfirst($attribute->type) . '</span>';
                     $attribute->values_count = $attribute->values_count ?? 0;
                     $attribute->status_html = $attribute->status

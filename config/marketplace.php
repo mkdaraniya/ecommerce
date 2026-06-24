@@ -8,7 +8,7 @@ return [
         'default_commission_rate' => 10,
         'commission_type' => 'percentage',
         'require_approval' => true,
-        'max_products' => 1000,
+        'max_products' => 10,
         'auto_approve_products' => false,
     ],
 
@@ -16,6 +16,18 @@ return [
         'statuses' => [
             'pending', 'confirmed', 'processing', 'packed', 'shipped',
             'delivered', 'cancelled', 'returned', 'refunded', 'failed'
+        ],
+        'status_flow' => [
+            'pending'    => ['confirmed', 'processing', 'cancelled', 'failed'],
+            'confirmed'  => ['processing', 'cancelled'],
+            'processing' => ['packed', 'cancelled'],
+            'packed'     => ['shipped'],
+            'shipped'    => ['delivered'],
+            'delivered'  => ['returned', 'refunded'],
+            'cancelled'  => ['refunded'],
+            'returned'   => ['refunded'],
+            'refunded'   => [],
+            'failed'     => ['pending', 'cancelled'],
         ],
         'payment_statuses' => ['pending', 'paid', 'failed', 'refunded', 'partial_refund'],
         'shipping_statuses' => ['pending', 'processing', 'shipped', 'in_transit', 'delivered', 'failed'],
@@ -28,8 +40,8 @@ return [
     'product' => [
         'types' => ['simple', 'variable', 'bundle'],
         'visibility' => ['published', 'draft', 'pending_review'],
-        'max_images' => 20,
-        'max_file_size' => 5,
+        'max_images' => 5,
+        'max_file_size' => 2,
         'allowed_image_types' => ['jpg', 'jpeg', 'png', 'webp', 'gif'],
         'low_stock_threshold' => 10,
     ],

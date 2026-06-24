@@ -4,14 +4,13 @@ namespace App\Observers;
 
 use App\Models\Product;
 use App\Models\ActivityLog;
-use Illuminate\Support\Str;
 
 class ProductObserver
 {
     public function creating(Product $product): void
     {
         if (empty($product->slug)) {
-            $product->slug = Str::slug($product->name) . '-' . Str::random(6);
+            $product->slug = generateUniqueSlug(Product::class, $product->name);
         }
 
         if (auth()->check() && empty($product->created_by)) {

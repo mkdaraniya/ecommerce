@@ -33,10 +33,10 @@ class OrderService
 
             OrderStatus::create([
                 'order_id' => $order->id,
-                'status' => $status,
+                'new_status' => $status,
+                'old_status' => $oldStatus,
                 'reason' => $reason,
-                'notified' => false,
-                'actor_type' => auth()->user()?->isAdmin() ? 'admin' : (auth()->user()?->isVendor() ? 'vendor' : 'system'),
+                'changed_by' => auth()->id(),
             ]);
 
             $timestamps = [

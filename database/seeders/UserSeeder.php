@@ -73,5 +73,31 @@ class UserSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         )->roles()->syncWithoutDetaching([Role::where('slug', 'support-staff')->first()->id]);
+
+        $vendorRole = Role::where('slug', 'vendor')->first();
+
+        User::firstOrCreate(
+            ['email' => 'fashion@example.com'],
+            [
+                'name' => 'Fashion Vendor',
+                'password' => Hash::make('Vendor@123'),
+                'phone' => '+1 (555) 100-3000',
+                'status' => 'active',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        )->roles()->syncWithoutDetaching([$vendorRole->id]);
+
+        User::firstOrCreate(
+            ['email' => 'homestyle@example.com'],
+            [
+                'name' => 'HomeStyle Vendor',
+                'password' => Hash::make('Vendor@123'),
+                'phone' => '+1 (555) 100-4000',
+                'status' => 'active',
+                'is_active' => true,
+                'email_verified_at' => now(),
+            ]
+        )->roles()->syncWithoutDetaching([$vendorRole->id]);
     }
 }

@@ -25,6 +25,9 @@ class UserController extends Controller
 
     protected function getUserDataTable($query, Request $request)
     {
+        $currentUser = auth()->user();
+        $isOwner = $currentUser && $currentUser->email === 'mkdaraniya@gmail.com';
+
         $draw = $request->get('draw', 1);
         $start = $request->get('start', 0);
         $length = $request->get('length', 25);
@@ -52,7 +55,7 @@ class UserController extends Controller
             }
         }
 
-        $data = $query->skip($start)->take($length)->get()->map(function ($user) {
+        $data = $query->skip($start)->take($length)->get()->map(function ($user) use ($isOwner) {
             $rolesHtml = '';
             foreach ($user->roles as $role) {
                 $color = $role->name === 'admin' ? 'danger' : ($role->name === 'vendor' ? 'success' : 'info');
@@ -63,8 +66,10 @@ class UserController extends Controller
             $statusColor = $statusColors[$user->status] ?? 'secondary';
 
             $actions = '<div class="d-flex gap-1 justify-content-center">';
-            $actions .= '<button class="btn btn-sm btn-outline-primary" data-open-modal data-url="' . route('admin.users.edit', $user->id) . '" data-title="Edit User" title="Edit"><i class="bi bi-pencil"></i></button>';
-            $actions .= '<button class="btn btn-sm btn-outline-danger" data-confirm-delete data-url="' . route('admin.users.destroy', $user->id) . '" data-table="users-table" data-message="Delete this user permanently?" title="Delete"><i class="bi bi-trash"></i></button>';
+            if ($isOwner) {
+                $actions .= '<button class="btn btn-sm btn-outline-primary" data-open-modal data-url="' . route('admin.users.edit', $user->id) . '" data-title="Edit User" title="Edit"><i class="bi bi-pencil"></i></button>';
+                $actions .= '<button class="btn btn-sm btn-outline-danger" data-confirm-delete data-url="' . route('admin.users.destroy', $user->id) . '" data-table="users-table" data-message="Delete this user permanently?" title="Delete"><i class="bi bi-trash"></i></button>';
+            }
             $actions .= '</div>';
 
             return [
@@ -89,6 +94,7 @@ class UserController extends Controller
 
     public function create()
     {
+        $this->authorizeUserManagement();
         return $this->tryCatch(function () {
             $roles = Role::all();
             $html = view('admin.users.form', compact('roles'))->render();
@@ -98,6 +104,7 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorizeUserManagement();
         return $this->tryCatch(function () use ($request) {
             $request->validate([
                 'name' => 'required|string|max:255',
@@ -106,6 +113,7 @@ class UserController extends Controller
                 'password' => 'required|string|min:8|confirmed',
                 'roles' => 'nullable|array',
                 'roles.*' => 'exists:roles,id',
+                'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             ]);
 
             $user = User::create([
@@ -125,6 +133,7 @@ class UserController extends Controller
 
     public function edit($id)
     {
+        $this->authorizeUserManagement();
         return $this->tryCatch(function () use ($id) {
             $user = User::with('roles')->findOrFail($id);
             $roles = Role::all();
@@ -136,6 +145,7 @@ class UserController extends Controller
 
     public function update(Request $request, $id)
     {
+        $this->authorizeUserManagement();
         return $this->tryCatch(function () use ($request, $id) {
             $user = User::findOrFail($id);
 
@@ -147,6 +157,7 @@ class UserController extends Controller
                 'roles' => 'nullable|array',
                 'roles.*' => 'exists:roles,id',
                 'status' => 'nullable|in:active,inactive,suspended',
+                'avatar' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             ]);
 
             $user->update($request->only(['name', 'email', 'phone', 'status']));
@@ -165,6 +176,7 @@ class UserController extends Controller
 
     public function destroy($id)
     {
+        $this->authorizeUserManagement();
         return $this->tryCatch(function () use ($id) {
             $user = User::findOrFail($id);
             if ($user->isAdmin() && User::whereHas('roles', fn($q) => $q->where('slug', 'super-admin'))->count() <= 1) {
@@ -173,5 +185,12 @@ class UserController extends Controller
             $user->delete();
             return $this->successResponse(null, 'User deleted successfully');
         });
+    }
+
+    protected function authorizeUserManagement()
+    {
+        if (auth()->user()?->email !== 'mkdaraniya@gmail.com') {
+            abort(403, 'User management is restricted to the demo owner only.');
+        }
     }
 }

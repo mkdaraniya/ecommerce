@@ -43,7 +43,10 @@ class ProductImage extends Model
     public function getImageUrlAttribute()
     {
         if ($this->image) {
-            return asset('storage/' . $this->image);
+            $fullPath = storage_path('app/public/' . $this->image);
+            if (file_exists($fullPath)) {
+                return asset('storage/' . $this->image);
+            }
         }
         return null;
     }
@@ -51,7 +54,10 @@ class ProductImage extends Model
     public function getThumbnailUrlAttribute()
     {
         if ($this->thumbnail) {
-            return asset('storage/' . $this->thumbnail);
+            $fullPath = storage_path('app/public/' . $this->thumbnail);
+            if (file_exists($fullPath)) {
+                return asset('storage/' . $this->thumbnail);
+            }
         }
         return $this->image_url;
     }

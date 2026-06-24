@@ -18,16 +18,15 @@ class Bundle extends Model
         'discount_value',
         'start_date',
         'end_date',
-        'is_active',
-        'max_purchase',
+        'status',
+        'max_purchase_qty',
     ];
 
     protected $casts = [
         'discount_value' => 'decimal:2',
         'start_date' => 'datetime',
         'end_date' => 'datetime',
-        'is_active' => 'boolean',
-        'max_purchase' => 'integer',
+        'max_purchase_qty' => 'integer',
     ];
 
     public function product()
@@ -42,7 +41,7 @@ class Bundle extends Model
 
     public function scopeActive($query)
     {
-        return $query->where('is_active', true)
+        return $query->where('status', 'active')
             ->where(function ($q) {
                 $q->whereNull('start_date')->orWhere('start_date', '<=', now());
             })

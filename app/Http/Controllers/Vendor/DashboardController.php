@@ -24,8 +24,8 @@ class DashboardController extends Controller
             'pending_orders' => $vendor->orders()->pending()->count(),
             'total_reviews' => Review::where('vendor_id', $vendor->id)->count(),
             'average_rating' => $vendor->rating,
-            'low_stock_products' => $vendor->products()->where('track_inventory', true)
-                ->whereColumn('stock_quantity', '<=', 'low_stock_threshold')->count(),
+            'low_stock_products' => $vendor->products()->where('is_stock_tracked', true)
+                ->whereColumn('stock_qty', '<=', 'low_stock_threshold')->count(),
         ];
 
         $recentOrders = $vendor->orders()->with('user')->latest()->take(10)->get();

@@ -34,13 +34,27 @@ class CheckoutController extends Controller
 
     public function process(Request $request)
     {
-        $request->validate([
+        $rules = [
             'shipping_address_id' => 'nullable|exists:addresses,id',
             'billing_address_id' => 'nullable|exists:addresses,id',
             'shipping_method_id' => 'required|exists:shipping_methods,id',
             'payment_method' => 'required|string|in:stripe,paypal,cod,bank_transfer',
             'notes' => 'nullable|string|max:1000',
-        ]);
+        ];
+
+        if (!$request->filled('shipping_address_id')) {
+            $rules['shipping_first_name'] = 'required|string|max:255';
+            $rules['shipping_last_name'] = 'required|string|max:255';
+            $rules['shipping_email'] = 'required|email|max:255';
+            $rules['shipping_phone'] = 'required|string|max:20';
+            $rules['shipping_address_line1'] = 'required|string|max:255';
+            $rules['shipping_city'] = 'required|string|max:255';
+            $rules['shipping_state'] = 'required|string|max:255';
+            $rules['shipping_zip'] = 'required|string|max:20';
+            $rules['shipping_country'] = 'required|string|max:2';
+        }
+
+        $request->validate($rules);
 
         try {
             $order = $this->checkoutService->process($request->all());

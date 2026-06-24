@@ -22,7 +22,7 @@
                         <th data-column="name" data-searchable="true">Name</th>
                         <th data-column="type_html">Type</th>
                         <th data-column="values_count">Values</th>
-                        <th data-column="sort_order">Order</th>
+                        <th data-column="display_order">Order</th>
                         <th data-column="status_html">Status</th>
                         <th data-column="actions" data-orderable="false" data-searchable="false" style="width:100px;">Actions</th>
                     </tr>
@@ -43,7 +43,7 @@ $(function () {
         { data: 'name' },
         { data: 'type_html' },
         { data: 'values_count', defaultContent: '0' },
-        { data: 'sort_order', defaultContent: '0' },
+        { data: 'display_order', defaultContent: '0' },
         { data: 'status_html' },
         { data: 'actions', orderable: false, searchable: false }
     ], { order: [[0, 'desc']] });

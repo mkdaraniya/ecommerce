@@ -193,6 +193,63 @@ class Order extends Model
         return $query->where('status', 'completed');
     }
 
+    public function getShippingNameAttribute()
+    {
+        $first = $this->shipping_address['first_name'] ?? '';
+        $last = $this->shipping_address['last_name'] ?? '';
+        return trim($first . ' ' . $last) ?: null;
+    }
+
+    public function getShippingFirstNameAttribute()
+    {
+        return $this->shipping_address['first_name'] ?? null;
+    }
+
+    public function getShippingLastNameAttribute()
+    {
+        return $this->shipping_address['last_name'] ?? null;
+    }
+
+    public function getShippingEmailAttribute()
+    {
+        return $this->shipping_address['email'] ?? null;
+    }
+
+    public function getShippingPhoneAttribute()
+    {
+        return $this->shipping_address['phone'] ?? null;
+    }
+
+    public function getShippingAddressLine1Attribute()
+    {
+        return $this->shipping_address['address_line1'] ?? null;
+    }
+
+    public function getShippingAddressLine2Attribute()
+    {
+        return $this->shipping_address['address_line2'] ?? null;
+    }
+
+    public function getShippingCityAttribute()
+    {
+        return $this->shipping_address['city'] ?? null;
+    }
+
+    public function getShippingStateAttribute()
+    {
+        return $this->shipping_address['state'] ?? null;
+    }
+
+    public function getShippingZipAttribute()
+    {
+        return $this->shipping_address['postal_code'] ?? null;
+    }
+
+    public function getShippingCountryAttribute()
+    {
+        return $this->shipping_address['country'] ?? null;
+    }
+
     public function canBeCancelled()
     {
         return in_array($this->status, ['pending', 'confirmed', 'processing']);

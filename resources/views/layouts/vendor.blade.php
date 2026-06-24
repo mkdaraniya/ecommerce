@@ -76,6 +76,8 @@
         .main-content {
             margin-left: var(--sidebar-width);
             min-height: 100vh;
+            flex: 1;
+            width: 100%;
         }
         .navbar-vendor {
             background: #fff;

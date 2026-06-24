@@ -47,7 +47,6 @@
                                         <input class="form-check-input" type="checkbox" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
                                         <label class="form-check-label" for="remember">Remember Me</label>
                                     </div>
-                                    <a href="{{ route('password.email') }}" class="text-decoration-none small">Forgot Password?</a>
                                 </div>
 
                                 <button type="submit" class="btn btn-primary w-100 btn-lg">
@@ -72,10 +71,50 @@
 
                             <hr class="my-4">
 
-                            <p class="text-center mb-0">
-                                Don't have an account?
-                                <a href="{{ route('register') }}" class="fw-semibold text-decoration-none">Create one</a>
-                            </p>
+                            <div class="bg-light rounded p-3">
+                                <h6 class="fw-bold mb-2 text-center"><i class="fas fa-info-circle me-1"></i>Demo Credentials</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-borderless mb-0 small">
+                                        <thead>
+                                            <tr>
+                                                <th>Role</th>
+                                                <th>Email</th>
+                                                <th>Password</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td><span class="badge bg-danger">Admin</span></td>
+                                                <td><code>admin@example.com</code></td>
+                                                <td><code>Admin@123</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><span class="badge bg-primary">Vendor</span></td>
+                                                <td><code>vendor@example.com</code></td>
+                                                <td><code>Vendor@123</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><span class="badge bg-success">Customer</span></td>
+                                                <td><code>customer@example.com</code></td>
+                                                <td><code>Customer@123</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><span class="badge bg-warning text-dark">Fashion</span></td>
+                                                <td><code>fashion@example.com</code></td>
+                                                <td><code>Vendor@123</code></td>
+                                            </tr>
+                                            <tr>
+                                                <td><span class="badge bg-info text-dark">HomeStyle</span></td>
+                                                <td><code>homestyle@example.com</code></td>
+                                                <td><code>Vendor@123</code></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="small text-muted text-center mt-2 mb-0">
+                                    <i class="fas fa-lock me-1"></i>Registration disabled — use credentials above
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>

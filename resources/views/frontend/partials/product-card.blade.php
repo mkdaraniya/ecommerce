@@ -15,7 +15,7 @@
 
     <div class="product-image position-relative overflow-hidden">
         <a href="{{ route('products.show', $product->slug) }}">
-            <img src="{{ imageUrl($product->featured_image, 'product') }}"
+            <img src="{{ $product->default_image ?: imageUrl(null, 'product') }}"
                  class="card-img-top"
                  alt="{{ $product->name }}"
                  style="height:250px;object-fit:cover;">

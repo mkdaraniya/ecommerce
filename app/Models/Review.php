@@ -21,6 +21,8 @@ class Review extends Model
         'is_approved',
         'helpful_count',
         'not_helpful_count',
+        'vendor_reply',
+        'replied_at',
     ];
 
     protected $casts = [
@@ -29,7 +31,13 @@ class Review extends Model
         'is_approved' => 'boolean',
         'helpful_count' => 'integer',
         'not_helpful_count' => 'integer',
+        'replied_at' => 'datetime',
     ];
+
+    public function getReplyAttribute()
+    {
+        return $this->vendor_reply;
+    }
 
     public function product()
     {

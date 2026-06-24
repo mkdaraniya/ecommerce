@@ -31,6 +31,13 @@
             <label class="form-label">Sort Order</label>
             <input type="number" name="sort_order" class="form-control" value="{{ $attribute->sort_order ?? 0 }}">
         </div>
+        <div class="col-md-6 d-flex align-items-end">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" name="is_filterable" id="isFilterable" value="1"
+                    {{ isset($attribute) && $attribute->is_filterable ? 'checked' : '' }}>
+                <label class="form-check-label" for="isFilterable">Show in shop filter sidebar</label>
+            </div>
+        </div>
         <div class="col-12">
             <label class="form-label">Attribute Values (one per line)</label>
             <textarea name="values" class="form-control" rows="4" placeholder="Red&#10;Blue&#10;Green">@if(isset($attribute)){{ $attribute->values->pluck('value')->implode("\n") }}@endif</textarea>

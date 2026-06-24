@@ -50,7 +50,7 @@ class BannerController extends Controller
         }
 
         $data = $query->skip($start)->take($length)->get()->map(function ($banner) {
-            $placeholder = 'https://placehold.co/60x40/e2e8f0/64748b?text=Banner';
+            $placeholder = asset('images/placeholders/banner.svg');
             $image = $banner->image
                 ? '<img src="' . asset('storage/' . $banner->image) . '" style="width:60px;height:40px;object-fit:cover;" class="rounded" onerror="this.onerror=null;this.src=\'' . $placeholder . '\'">'
                 : '<img src="' . $placeholder . '" style="width:60px;height:40px;object-fit:cover;" class="rounded">';

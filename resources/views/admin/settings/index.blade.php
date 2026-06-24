@@ -28,7 +28,8 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="form-label">Site Name</label>
-                                <input type="text" name="site_name" class="form-control" value="{{ old('site_name', config('app.name')) }}">
+                                <input type="text" name="site_name" class="form-control" value="{{ old('site_name', config('settings.site_name', config('app.name'))) }}">
+                                <small class="text-muted">Used in browser title, header, and emails</small>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Site Email</label>
@@ -192,29 +193,66 @@
             </div>
 
             <div class="tab-pane fade" id="seo">
-                <div class="card card-dashboard">
-                    <div class="card-header bg-white"><h6 class="mb-0 fw-bold">SEO Settings</h6></div>
+                <div class="card card-dashboard mb-3">
+                    <div class="card-header bg-white"><h6 class="mb-0 fw-bold">Meta Tags</h6></div>
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-12">
                                 <label class="form-label">Meta Title</label>
-                                <input type="text" name="meta_title" class="form-control" value="{{ old('meta_title', config('seo.meta_title', config('app.name'))) }}">
+                                <input type="text" name="meta_title" class="form-control" value="{{ old('meta_title', config('seo.meta_title', 'ShopGrid – Multi-Vendor Ecommerce Marketplace Demo')) }}">
+                                <small class="text-muted">Browser title tag (50-60 chars recommended)</small>
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Meta Description</label>
-                                <textarea name="meta_description" class="form-control" rows="2">{{ old('meta_description', config('seo.meta_description')) }}</textarea>
+                                <textarea name="meta_description" class="form-control" rows="2">{{ old('meta_description', config('seo.meta_description', 'ShopGrid is a feature-rich multi-vendor ecommerce marketplace built with Laravel. Browse products from multiple vendors, manage orders, and experience a full-fledged online shopping platform demo.')) }}</textarea>
+                                <small class="text-muted">Search snippet description (150-160 chars recommended)</small>
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Meta Keywords</label>
-                                <input type="text" name="meta_keywords" class="form-control" value="{{ old('meta_keywords', config('seo.meta_keywords')) }}">
+                                <input type="text" name="meta_keywords" class="form-control" value="{{ old('meta_keywords', config('seo.meta_keywords', 'ecommerce, marketplace, multi-vendor, laravel, online shopping, demo, shopgrid')) }}">
+                                <small class="text-muted">Comma-separated keywords</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-dashboard mb-3">
+                    <div class="card-header bg-white"><h6 class="mb-0 fw-bold">Open Graph / Social</h6></div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">OG Title</label>
+                                <input type="text" name="og_title" class="form-control" value="{{ old('og_title', config('seo.og_title', 'ShopGrid – Multi-Vendor Ecommerce Marketplace')) }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">OG Image URL</label>
+                                <input type="text" name="og_image" class="form-control" value="{{ old('og_image', config('seo.og_image')) }}" placeholder="https://example.com/og-image.jpg">
                             </div>
                             <div class="col-12">
-                                <label class="form-label">Google Analytics Code</label>
-                                <textarea name="google_analytics" class="form-control" rows="3">{{ old('google_analytics', config('seo.google_analytics')) }}</textarea>
+                                <label class="form-label">Footer Description</label>
+                                <textarea name="footer_description" class="form-control" rows="2">{{ old('footer_description', config('settings.footer_description', 'ShopGrid is a demo multi-vendor ecommerce marketplace built with Laravel. Explore products, manage your store, and experience the full ecommerce workflow.')) }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card card-dashboard mb-3">
+                    <div class="card-header bg-white"><h6 class="mb-0 fw-bold">Tracking Codes</h6></div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Google Analytics (gtag)</label>
+                                <textarea name="google_analytics" class="form-control" rows="3" placeholder="&lt;script async src=&quot;https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX&quot;&gt;&lt;/script&gt;...">{{ old('google_analytics', config('seo.google_analytics')) }}</textarea>
                             </div>
                             <div class="col-12">
-                                <label class="form-label">Facebook Pixel Code</label>
-                                <textarea name="facebook_pixel" class="form-control" rows="3">{{ old('facebook_pixel', config('seo.facebook_pixel')) }}</textarea>
+                                <label class="form-label">Facebook Pixel</label>
+                                <textarea name="facebook_pixel" class="form-control" rows="3" placeholder="&lt;script&gt;!function(f,b,e,v,n,t,s)...&lt;/script&gt;">{{ old('facebook_pixel', config('seo.facebook_pixel')) }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Header Scripts (&lt;/head&gt;)</label>
+                                <textarea name="header_scripts" class="form-control" rows="3" placeholder="Scripts injected before closing &lt;/head&gt;">{{ old('header_scripts', config('seo.header_scripts')) }}</textarea>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Footer Scripts (&lt;/body&gt;)</label>
+                                <textarea name="footer_scripts" class="form-control" rows="3" placeholder="Scripts injected before closing &lt;/body&gt;">{{ old('footer_scripts', config('seo.footer_scripts')) }}</textarea>
                             </div>
                         </div>
                     </div>

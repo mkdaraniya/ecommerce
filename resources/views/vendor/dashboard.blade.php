@@ -3,9 +3,16 @@
 @section('title', 'Dashboard')
 
 @section('content')
-<div class="content-header">
-    <h4 class="fw-bold mb-0">Dashboard</h4>
-    <small class="text-muted">Welcome back, {{ Auth::user()->name }}</small>
+<div class="content-header d-flex justify-content-between align-items-center">
+    <div>
+        <h4 class="fw-bold mb-0">Dashboard</h4>
+        <small class="text-muted">Welcome back, {{ Auth::user()->name }}</small>
+    </div>
+    @if(isset($vendor) && $vendor->slug)
+        <a href="{{ route('vendors.show', $vendor->slug) }}" class="btn btn-outline-primary btn-sm" target="_blank">
+            <i class="bi bi-box-arrow-up-right me-1"></i>View Store
+        </a>
+    @endif
 </div>
 
 <div class="row g-3 mb-4">

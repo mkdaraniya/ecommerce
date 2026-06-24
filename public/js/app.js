@@ -4,26 +4,17 @@ $(function () {
 
     // ==================== LOADER ====================
     window.showLoader = function (btn) {
-        if (btn) {
-            var $btn = $(btn);
-            $btn.data('orig-html', $btn.html()).prop('disabled', true);
-            $btn.html('<span class="spinner-border spinner-border-sm me-1"></span> Processing...');
-            return $btn;
-        }
-        if ($('#global-loader').length === 0) {
-            $('body').append('<div id="global-loader" class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" style="z-index:9999;background:rgba(255,255,255,.7)"><div class="spinner-border text-primary" style="width:3rem;height:3rem"></div></div>');
-        }
-        $('#global-loader').fadeIn(100);
+        if (!btn) return;
+        var $btn = $(btn);
+        $btn.data('orig-html', $btn.html()).prop('disabled', true);
+        $btn.html('<span class="spinner-border spinner-border-sm me-1"></span> Processing...');
     };
 
     window.hideLoader = function (btn) {
-        if (btn) {
-            var $btn = $(btn);
-            if ($btn.data('orig-html')) $btn.html($btn.data('orig-html'));
-            $btn.prop('disabled', false);
-            return;
-        }
-        $('#global-loader').fadeOut(100);
+        if (!btn) return;
+        var $btn = $(btn);
+        if ($btn.data('orig-html')) $btn.html($btn.data('orig-html'));
+        $btn.prop('disabled', false);
     };
 
     // ==================== TOASTS ====================
@@ -57,18 +48,15 @@ $(function () {
             cancelButtonText: 'Cancel'
         }).then(function (result) {
             if (result.isConfirmed) {
-                showLoader();
                 $.ajax({
                     url: url,
                     method: 'DELETE',
                     success: function (res) {
-                        hideLoader();
                         toastSuccess(res.message || 'Deleted successfully');
                         if (tableId && $('#' + tableId).length) $('#' + tableId).DataTable().ajax.reload();
                         else location.reload();
                     },
                     error: function (xhr) {
-                        hideLoader();
                         toastError(xhr.responseJSON?.message || 'Delete failed');
                     }
                 });
@@ -87,20 +75,17 @@ $(function () {
             cancelButtonText: 'Cancel'
         }).then(function (result) {
             if (result.isConfirmed) {
-                showLoader();
                 $.ajax({
                     url: url,
                     method: method || 'POST',
                     data: data || {},
                     success: function (res) {
-                        hideLoader();
                         toastSuccess(res.message || 'Action completed');
                         if (tableId && $('#' + tableId).length) $('#' + tableId).DataTable().ajax.reload();
                         else if (res.redirect) window.location.href = res.redirect;
                         else location.reload();
                     },
                     error: function (xhr) {
-                        hideLoader();
                         toastError(xhr.responseJSON?.message || 'Action failed');
                     }
                 });

@@ -75,5 +75,6 @@
     @if(session('error'))
         <script>$(function(){ toastError('{{ session('error') }}'); });</script>
     @endif
+    @if(config('seo.footer_scripts')){!! config('seo.footer_scripts') !!}@endif
 </body>
 </html>

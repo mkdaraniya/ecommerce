@@ -33,11 +33,42 @@ class CheckoutService
             $shippingAddress = null;
             $billingAddress = null;
 
-            if (isset($data['shipping_address_id'])) {
+            if (!empty($data['shipping_address_id']) && auth()->check()) {
                 $shippingAddress = auth()->user()->addresses()->find($data['shipping_address_id']);
             }
-            if (isset($data['billing_address_id'])) {
+
+            if (!$shippingAddress && !empty($data['shipping_first_name'])) {
+                $shippingAddress = [
+                    'first_name' => $data['shipping_first_name'] ?? '',
+                    'last_name' => $data['shipping_last_name'] ?? '',
+                    'email' => $data['shipping_email'] ?? '',
+                    'phone' => $data['shipping_phone'] ?? '',
+                    'address_line1' => $data['shipping_address_line1'] ?? '',
+                    'address_line2' => $data['shipping_address_line2'] ?? '',
+                    'city' => $data['shipping_city'] ?? '',
+                    'state' => $data['shipping_state'] ?? '',
+                    'postal_code' => $data['shipping_zip'] ?? '',
+                    'country' => $data['shipping_country'] ?? '',
+                ];
+            }
+
+            if (!empty($data['billing_address_id']) && auth()->check()) {
                 $billingAddress = auth()->user()->addresses()->find($data['billing_address_id']);
+            }
+
+            if (!$billingAddress && !empty($data['billing_first_name'])) {
+                $billingAddress = [
+                    'first_name' => $data['billing_first_name'] ?? $shippingAddress['first_name'] ?? '',
+                    'last_name' => $data['billing_last_name'] ?? $shippingAddress['last_name'] ?? '',
+                    'email' => $data['billing_email'] ?? $shippingAddress['email'] ?? '',
+                    'phone' => $data['billing_phone'] ?? $shippingAddress['phone'] ?? '',
+                    'address_line1' => $data['billing_address_line1'] ?? $shippingAddress['address_line1'] ?? '',
+                    'address_line2' => $data['billing_address_line2'] ?? $shippingAddress['address_line2'] ?? '',
+                    'city' => $data['billing_city'] ?? $shippingAddress['city'] ?? '',
+                    'state' => $data['billing_state'] ?? $shippingAddress['state'] ?? '',
+                    'postal_code' => $data['billing_zip'] ?? $shippingAddress['postal_code'] ?? '',
+                    'country' => $data['billing_country'] ?? $shippingAddress['country'] ?? '',
+                ];
             }
 
             $orderData = [
@@ -67,10 +98,14 @@ class CheckoutService
                 $orderData['coupon_code'] = $cart->coupon->code;
             }
             if ($shippingAddress) {
-                $orderData['shipping_address'] = $shippingAddress->toArray();
+                $orderData['shipping_address'] = $shippingAddress instanceof \App\Models\Address
+                    ? $shippingAddress->toArray()
+                    : $shippingAddress;
             }
             if ($billingAddress) {
-                $orderData['billing_address'] = $billingAddress->toArray();
+                $orderData['billing_address'] = $billingAddress instanceof \App\Models\Address
+                    ? $billingAddress->toArray()
+                    : $billingAddress;
             }
             if (isset($data['shipping_method_id'])) {
                 $orderData['shipping_method_id'] = $data['shipping_method_id'];
@@ -80,6 +115,17 @@ class CheckoutService
 
             foreach ($cart->items as $item) {
                 $productImage = $item->product->images->first()?->image_url;
+
+                $variantAttributes = $item->attributes;
+                if ($variantAttributes === null && $item->variant_id) {
+                    $item->load('variant.attributes.attribute', 'variant.attributes.attributeValue');
+                    if ($item->variant && $item->variant->attributes->count() > 0) {
+                        $variantAttributes = $item->variant->attributes->mapWithKeys(function ($va) {
+                            return [$va->attribute->name => $va->attributeValue->value];
+                        })->toArray();
+                    }
+                }
+
                 OrderItem::create([
                     'order_id' => $order->id,
                     'product_id' => $item->product_id,
@@ -89,6 +135,7 @@ class CheckoutService
                     'product_sku' => $item->product->sku,
                     'product_image' => $productImage,
                     'vendor_name' => $item->vendor?->store_name,
+                    'variant_attributes' => $variantAttributes,
                     'quantity' => $item->quantity,
                     'unit_price' => $item->unit_price,
                     'subtotal' => $item->subtotal,

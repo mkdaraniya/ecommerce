@@ -47,6 +47,9 @@ class AttributeSeeder extends Seeder
                     ['value' => 'gray', 'label' => 'Gray', 'color_code' => '#808080', 'display_order' => 10],
                     ['value' => 'navy', 'label' => 'Navy Blue', 'color_code' => '#000080', 'display_order' => 11],
                     ['value' => 'brown', 'label' => 'Brown', 'color_code' => '#A52A2A', 'display_order' => 12],
+                    ['value' => 'silver', 'label' => 'Silver', 'color_code' => '#C0C0C0', 'display_order' => 13],
+                    ['value' => 'gold', 'label' => 'Gold', 'color_code' => '#FFD700', 'display_order' => 14],
+                    ['value' => 'natural_titanium', 'label' => 'Natural Titanium', 'color_code' => '#8B8682', 'display_order' => 15],
                 ],
             ],
             [

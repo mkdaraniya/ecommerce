@@ -26,7 +26,7 @@ class WishlistController extends Controller
         $existing = auth()->user()->wishlist()->where('product_id', $productId)->first();
 
         if ($existing) {
-            $existing->delete();
+            auth()->user()->wishlist()->where('product_id', $productId)->delete();
             $status = 'removed';
             $message = 'Removed from wishlist';
         } else {

@@ -22,9 +22,9 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Status</label>
-                    <select name="is_active" class="form-select">
-                        <option value="1" {{ (old('is_active', $bundle->is_active ?? 1) == 1) ? 'selected' : '' }}>Active</option>
-                        <option value="0" {{ (old('is_active', $bundle->is_active ?? 1) == 0) ? 'selected' : '' }}>Inactive</option>
+                    <select name="status" class="form-select">
+                        <option value="active" {{ (old('status', $bundle->status ?? 'active') == 'active') ? 'selected' : '' }}>Active</option>
+                        <option value="inactive" {{ (old('status', $bundle->status ?? 'active') == 'inactive') ? 'selected' : '' }}>Inactive</option>
                     </select>
                 </div>
                 <div class="col-12">
@@ -48,14 +48,51 @@
                     <input type="date" name="end_date" class="form-control" value="{{ old('end_date', isset($bundle) && $bundle->end_date ? $bundle->end_date->format('Y-m-d') : '') }}">
                 </div>
                 <div class="col-12">
-                    <label class="form-label">Products in Bundle</label>
-                    <select name="products[]" class="form-select" multiple size="8">
-                        @foreach($products ?? [] as $product)
-                            <option value="{{ $product->id }}" {{ isset($bundle) && $bundle->items->contains('product_id', $product->id) ? 'selected' : '' }}>
-                                {{ $product->name }} ({{ number_format($product->price, 2) }})
-                            </option>
-                        @endforeach
-                    </select>
+                    <label class="form-label">Products in Bundle <span class="text-danger">*</span></label>
+                    <div id="bundleItems">
+                        @if(isset($bundle) && $bundle->items->count() > 0)
+                            @foreach($bundle->items as $bi)
+                                <div class="row g-2 mb-2 bundle-item">
+                                    <div class="col-md-8">
+                                        <select name="items[{{ $loop->index }}][product_id]" class="form-select" required>
+                                            <option value="">Select Product</option>
+                                            @foreach($products ?? [] as $product)
+                                                <option value="{{ $product->id }}" {{ $bi->product_id == $product->id ? 'selected' : '' }}>{{ $product->name }} ({{ number_format($product->price, 2) }})</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="number" name="items[{{ $loop->index }}][quantity]" class="form-control" value="{{ $bi->quantity }}" min="1" placeholder="Qty">
+                                    </div>
+                                    <div class="col-md-1 d-flex align-items-center">
+                                        <button type="button" class="btn btn-outline-danger btn-sm remove-item">&times;</button>
+                                    </div>
+                                </div>
+                            @endforeach
+                        @else
+                            <div class="row g-2 mb-2 bundle-item">
+                                <div class="col-md-8">
+                                    <select name="items[0][product_id]" class="form-select" required>
+                                        <option value="">Select Product</option>
+                                        @foreach($products ?? [] as $product)
+                                            <option value="{{ $product->id }}">{{ $product->name }} ({{ number_format($product->price, 2) }})</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <input type="number" name="items[0][quantity]" class="form-control" value="1" min="1" placeholder="Qty">
+                                </div>
+                                <div class="col-md-1 d-flex align-items-center">
+                                    <button type="button" class="btn btn-outline-danger btn-sm remove-item">&times;</button>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-primary mt-1" id="addBundleItem">
+                        <i class="bi bi-plus-circle me-1"></i>Add Product
+                    </button>
+                    @error('items')<span class="invalid-feedback d-block">{{ $message }}</span>@enderror
+                    @error('items.*.product_id')<span class="invalid-feedback d-block">{{ $message }}</span>@enderror
                 </div>
             </div>
 
@@ -69,3 +106,38 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    var productOptions = '<option value="">Select Product</option>';
+    @foreach($products ?? [] as $product)
+        productOptions += '<option value="{{ $product->id }}">{{ $product->name }} ({{ number_format($product->price, 2) }})<\/option>';
+    @endforeach
+
+    document.getElementById('addBundleItem')?.addEventListener('click', function() {
+        var container = document.getElementById('bundleItems');
+        var index = container.querySelectorAll('.bundle-item').length;
+        var html = '<div class="row g-2 mb-2 bundle-item">' +
+            '<div class="col-md-8">' +
+            '<select name="items[' + index + '][product_id]" class="form-select" required>' + productOptions + '</select>' +
+            '</div>' +
+            '<div class="col-md-3">' +
+            '<input type="number" name="items[' + index + '][quantity]" class="form-control" value="1" min="1" placeholder="Qty">' +
+            '</div>' +
+            '<div class="col-md-1 d-flex align-items-center">' +
+            '<button type="button" class="btn btn-outline-danger btn-sm remove-item">&times;<\/button>' +
+            '</div>' +
+            '</div>';
+        container.insertAdjacentHTML('beforeend', html);
+    });
+
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-item')) {
+            var row = e.target.closest('.bundle-item');
+            if (document.querySelectorAll('.bundle-item').length > 1) {
+                row.remove();
+            }
+        }
+    });
+</script>
+@endpush

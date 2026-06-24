@@ -17,6 +17,7 @@ use App\Listeners\ClearCartOnOrder;
 use App\Listeners\LogOrderActivity;
 use App\Listeners\LogUserActivity;
 use App\Listeners\SendOrderConfirmation;
+use App\Listeners\CreateVendorPayout;
 use App\Listeners\SendOrderStatusNotification;
 use App\Listeners\SendPaymentFailedNotification;
 use App\Listeners\SendPaymentReceipt;
@@ -51,6 +52,7 @@ class EventServiceProvider extends ServiceProvider
         OrderStatusChanged::class => [
             SendOrderStatusNotification::class,
             LogOrderActivity::class,
+            CreateVendorPayout::class,
         ],
         PaymentCompleted::class => [
             SendPaymentReceipt::class,

@@ -11,6 +11,7 @@ return new class extends Migration
         Schema::create('product_variants', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->bigInteger('product_id')->unsigned();
+            $table->string('name')->nullable();
             $table->string('sku')->nullable();
             $table->string('barcode')->nullable();
             $table->decimal('price', 15, 2)->nullable();

@@ -24,6 +24,8 @@ return new class extends Migration
             $table->boolean('is_verified_purchase')->default(false);
             $table->boolean('is_approved')->default(false);
             $table->boolean('is_featured')->default(false);
+            $table->text('vendor_reply')->nullable();
+            $table->timestamp('replied_at')->nullable();
             $table->timestamp('approved_at')->nullable();
             $table->bigInteger('approved_by')->unsigned()->nullable();
             $table->softDeletes();

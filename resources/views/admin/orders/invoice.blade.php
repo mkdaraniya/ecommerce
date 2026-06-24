@@ -21,8 +21,9 @@
             </div>
             <div class="col-6 text-end">
                 <h6 class="fw-bold">Bill To:</h6>
-                <small class="d-block">{{ $order->shipping_name ?? $order->user->name ?? 'N/A' }}</small>
-                <small class="d-block">{{ $order->shipping_address ?? '' }}</small>
+                <small class="d-block">{{ $order->shipping_name ?: ($order->user->name ?? 'N/A') }}</small>
+                <small class="d-block">{{ $order->shipping_address_line1 ?? '' }}</small>
+                @if($order->shipping_address_line2)<small class="d-block">{{ $order->shipping_address_line2 }}</small>@endif
                 <small class="d-block">{{ $order->shipping_city ?? '' }} {{ $order->shipping_state ?? '' }} {{ $order->shipping_zip ?? '' }}</small>
                 <small class="d-block">{{ $order->shipping_phone ?? $order->user->phone ?? '' }}</small>
             </div>

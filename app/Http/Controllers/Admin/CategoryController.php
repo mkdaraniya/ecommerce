@@ -64,9 +64,11 @@ class CategoryController extends Controller
                 'display_order' => 'nullable|integer|min:0',
                 'status' => 'boolean',
                 'is_featured' => 'boolean',
+                'icon' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,svg|max:2048',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             ]);
 
-            $data['slug'] = $request->slug ?? Str::slug($request->name);
+            $data['slug'] = generateUniqueSlug(Category::class, $request->slug ?? $request->name);
             $data['status'] = $request->boolean('status');
             $data['is_featured'] = $request->boolean('is_featured');
 
@@ -101,9 +103,11 @@ class CategoryController extends Controller
                 'display_order' => 'nullable|integer|min:0',
                 'status' => 'boolean',
                 'is_featured' => 'boolean',
+                'icon' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,svg|max:2048',
+                'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             ]);
 
-            $data['slug'] = $request->slug ?? Str::slug($request->name);
+            $data['slug'] = generateUniqueSlug(Category::class, $request->slug ?? $request->name, $id);
             $data['status'] = $request->boolean('status');
             $data['is_featured'] = $request->boolean('is_featured');
 

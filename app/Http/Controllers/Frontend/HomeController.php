@@ -23,9 +23,9 @@ class HomeController extends Controller
             $featuredCategories = Category::active()->root()->withCount('products')->orderBy('display_order')->take(8)->get();
         }
 
-        $bestSellers = Product::active()->visible()->inStock()->bestseller()->with(['images'])->take(8)->get();
-        $newArrivals = Product::active()->visible()->inStock()->with(['images'])->latest()->take(8)->get();
-        $featuredProducts = Product::active()->visible()->featured()->inStock()->with(['images', 'vendor'])->latest()->take(12)->get();
+        $bestSellers = Product::active()->visible()->inStock()->bestseller()->with(['images'])->withAvg('reviews as reviews_avg_rating', 'rating')->withCount('reviews')->take(8)->get();
+        $newArrivals = Product::active()->visible()->inStock()->with(['images'])->withAvg('reviews as reviews_avg_rating', 'rating')->withCount('reviews')->latest()->take(8)->get();
+        $featuredProducts = Product::active()->visible()->featured()->inStock()->with(['images', 'vendor'])->withAvg('reviews as reviews_avg_rating', 'rating')->withCount('reviews')->latest()->take(12)->get();
 
         $brands = Brand::active()->take(12)->get();
 

@@ -141,6 +141,12 @@
                                     <li>
                                         <hr class="dropdown-divider">
                                     </li>
+                                    @if(Auth::user()->isAdmin())
+                                        <li><a class="dropdown-item" href="{{ route('admin.dashboard') }}"><i class="fas fa-shield-alt me-2 text-danger"></i>Admin Panel</a></li>
+                                    @endif
+                                    @if(Auth::user()->isVendor())
+                                        <li><a class="dropdown-item" href="{{ route('vendor.dashboard') }}"><i class="fas fa-store me-2 text-success"></i>Vendor Dashboard</a></li>
+                                    @endif
                                     <li>
                                         <a class="dropdown-item" href="{{ route('logout') }}"
                                             onclick="event.preventDefault(); document.getElementById('logout-form-header').submit();">
@@ -154,8 +160,8 @@
                         @else
                             <div class="d-flex gap-2">
                                 <a href="{{ route('login') }}" class="btn btn-outline-primary btn-sm">Login</a>
-                                <a href="{{ route('register') }}"
-                                    class="btn btn-primary btn-sm d-none d-md-inline">Register</a>
+                                <a href="{{ route('login') }}"
+                                    class="btn btn-primary btn-sm d-none d-md-inline">Login</a>
                             </div>
                         @endauth
                     </div>

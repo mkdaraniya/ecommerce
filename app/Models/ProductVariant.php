@@ -11,6 +11,7 @@ class ProductVariant extends Model
 
     protected $fillable = [
         'product_id',
+        'name',
         'sku',
         'barcode',
         'price',
@@ -48,7 +49,7 @@ class ProductVariant extends Model
 
     public function attributes()
     {
-        return $this->hasMany(ProductVariantAttribute::class);
+        return $this->hasMany(ProductVariantAttribute::class, 'variant_id');
     }
 
     public function images()

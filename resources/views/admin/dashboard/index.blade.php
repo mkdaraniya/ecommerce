@@ -138,7 +138,7 @@
                                 @forelse($recentOrders ?? [] as $order)
                                     <tr>
                                         <td class="fw-semibold">#{{ $order->order_number }}</td>
-                                        <td>{{ $order->customer_name ?? 'N/A' }}</td>
+                                        <td>{{ $order->user->name ?? 'Guest' }}</td>
                                         <td>{{ $order->items_count ?? $order->items->count() }}</td>
                                         <td class="fw-semibold">{{ number_format($order->total, 2) }} {{ config('settings.currency', 'USD') }}</td>
                                         <td>
@@ -207,7 +207,7 @@
     </div>
 @endsection
 
-@section('scripts')
+@push('scripts')
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         const salesCtx = document.getElementById('salesChart')?.getContext('2d');
@@ -252,4 +252,4 @@
             });
         }
     </script>
-@endsection
+@endpush

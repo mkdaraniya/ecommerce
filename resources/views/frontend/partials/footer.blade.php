@@ -88,5 +88,11 @@
                 </small>
             </div>
         </div>
+
+        <div class="text-center mt-3 pt-3 border-top border-secondary">
+            <small class="text-warning">
+                <i class="fas fa-info-circle me-1"></i>This is a demo site &mdash; Created by <a href="https://milinddaraniya.com" target="_blank" class="text-warning text-decoration-none fw-semibold">Milind Daraniya</a>
+            </small>
+        </div>
     </div>
 </footer>

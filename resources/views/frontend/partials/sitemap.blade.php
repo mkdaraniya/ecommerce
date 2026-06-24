@@ -23,7 +23,7 @@
                                 <li class="mb-2"><a href="{{ route('blog.index') }}" class="text-decoration-none">Blog</a></li>
                                 <li class="mb-2"><a href="{{ route('compare.index') }}" class="text-decoration-none">Compare Products</a></li>
                                 <li class="mb-2"><a href="{{ route('contact') }}" class="text-decoration-none">Contact Us</a></li>
-                                <li class="mb-2"><a href="{{ route('vendor.register') }}" class="text-decoration-none">Become a Vendor</a></li>
+                                <li class="mb-2"><a href="{{ route('login') }}" class="text-decoration-none">Become a Vendor</a></li>
                                 @foreach($pages as $page)
                                     <li class="mb-2"><a href="{{ route('pages.show', $page->slug) }}" class="text-decoration-none">{{ $page->title }}</a></li>
                                 @endforeach

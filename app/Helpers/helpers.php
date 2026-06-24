@@ -17,10 +17,26 @@ if (!function_exists('formatPrice')) {
     }
 }
 
-if (!function_exists('generateSlug')) {
-    function generateSlug($string): string
+if (!function_exists('generateUniqueSlug')) {
+    function generateUniqueSlug(string $model, string $string, $ignoreId = null): string
     {
-        return Str::slug($string);
+        $slug = Str::slug($string);
+        $baseSlug = $slug;
+        $counter = 1;
+
+        while (true) {
+            $query = $model::where('slug', $slug);
+            if ($ignoreId) {
+                $query->where('id', '!=', $ignoreId);
+            }
+            if (!$query->exists()) {
+                break;
+            }
+            $slug = $baseSlug . '-' . $counter;
+            $counter++;
+        }
+
+        return $slug;
     }
 }
 
@@ -124,7 +140,17 @@ if (!function_exists('getFileSize')) {
 if (!function_exists('sanitizeHtml')) {
     function sanitizeHtml($html): string
     {
-        return strip_tags($html, '<p><br><b><strong><i><em><u><ol><ul><li><a><img><table><tr><td><th><h1><h2><h3><h4><h5><h6><blockquote><pre><code><span><div>');
+        if (empty($html)) return '';
+
+        $allowed = '<p><br><b><strong><i><em><u><ol><ul><li><a><img><table><tr><td><th><h1><h2><h3><h4><h5><h6><blockquote><pre><code><span><div><hr><sub><sup><figure><figcaption><picture>';
+
+        $html = strip_tags($html, $allowed);
+
+        $html = preg_replace('/<a[^>]*href=["\']javascript:[^"\']*["\'][^>]*>/i', '<a href="#">', $html);
+        $html = preg_replace('/on\w+\s*=\s*["\'][^"\']*["\']/i', '', $html);
+        $html = preg_replace('/on\w+\s*=\s*\S+/i', '', $html);
+
+        return $html;
     }
 }
 
@@ -148,22 +174,32 @@ if (!function_exists('imageUrl')) {
     function imageUrl($path, $type = 'product'): string
     {
         if ($path) {
-            if (Str::startsWith($path, ['http://', 'https://', '/'])) {
+            if (Str::startsWith($path, ['http://', 'https://'])) {
+                $appUrl = rtrim(config('app.url'), '/');
+                if (Str::startsWith($path, $appUrl)) {
+                    return $path;
+                }
                 return asset($path);
             }
-            return asset('storage/' . $path);
+            if (Str::startsWith($path, '/')) {
+                return asset($path);
+            }
+            $fullPath = storage_path('app/public/' . $path);
+            if (file_exists($fullPath)) {
+                return asset('storage/' . $path);
+            }
         }
         $placeholders = [
-            'product' => 'https://placehold.co/400x400/e2e8f0/64748b?text=Product',
-            'category' => 'https://placehold.co/400x400/e2e8f0/64748b?text=Category',
-            'brand' => 'https://placehold.co/200x100/e2e8f0/64748b?text=Brand',
-            'blog' => 'https://placehold.co/800x400/e2e8f0/64748b?text=Blog',
-            'banner' => 'https://placehold.co/1200x400/e2e8f0/64748b?text=Banner',
-            'vendor' => 'https://placehold.co/200x200/e2e8f0/64748b?text=Store',
-            'avatar' => 'https://placehold.co/100x100/e2e8f0/64748b?text=User',
-            'review' => 'https://placehold.co/60x60/e2e8f0/64748b?text=Review',
+            'product'  => 'images/placeholders/product.svg',
+            'category' => 'images/placeholders/category.svg',
+            'brand'    => 'images/placeholders/brand.svg',
+            'blog'     => 'images/placeholders/blog.svg',
+            'banner'   => 'images/placeholders/banner.svg',
+            'vendor'   => 'images/placeholders/vendor.svg',
+            'avatar'   => 'images/placeholders/avatar.svg',
+            'review'   => 'images/placeholders/review.svg',
         ];
-        return $placeholders[$type] ?? $placeholders['product'];
+        return asset($placeholders[$type] ?? $placeholders['product']);
     }
 }
 

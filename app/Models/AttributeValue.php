@@ -9,19 +9,32 @@ class AttributeValue extends Model
 {
     use HasFactory;
 
+    protected $appends = ['sort_order'];
+
     protected $fillable = [
         'attribute_id',
         'value',
         'slug',
         'label',
+        'sort_order',
+        'display_order',
         'color_code',
         'image',
-        'display_order',
     ];
 
     protected $casts = [
         'display_order' => 'integer',
     ];
+
+    public function getSortOrderAttribute()
+    {
+        return $this->display_order;
+    }
+
+    public function setSortOrderAttribute($value)
+    {
+        $this->display_order = $value;
+    }
 
     public function attribute()
     {

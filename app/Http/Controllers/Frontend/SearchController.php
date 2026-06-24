@@ -73,6 +73,18 @@ class SearchController extends Controller
             $query->whereIn('brand_id', Brand::whereIn('slug', (array) request('brands'))->pluck('id'));
         }
 
+        if (request()->filled('attributes')) {
+            foreach (request('attributes') as $attrSlug => $valueSlugs) {
+                if (!empty($valueSlugs)) {
+                    $query->whereHas('attributes.attribute', function ($q) use ($attrSlug, $valueSlugs) {
+                        $q->where('slug', $attrSlug)->whereHas('values', function ($q) use ($valueSlugs) {
+                            $q->whereHas('attributeValue', fn($q) => $q->whereIn('slug', (array) $valueSlugs));
+                        });
+                    });
+                }
+            }
+        }
+
         if (request()->filled('min_price')) {
             $query->priceRange(request('min_price'), request('max_price', PHP_FLOAT_MAX));
         }

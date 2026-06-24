@@ -101,6 +101,10 @@
                                 <p class="text-center text-muted small">
                                     Want to register as a customer? <a href="{{ route('register') }}">Customer Registration</a>
                                 </p>
+                                <div class="alert alert-success d-flex align-items-center gap-2 mt-3 mb-0">
+                                    <i class="fas fa-check-circle"></i>
+                                    <small>After registration, log in and access your <a href="{{ route('login') }}" class="fw-semibold">Vendor Dashboard</a> to manage products, orders, and more.</small>
+                                </div>
                             </form>
                         </div>
                     </div>

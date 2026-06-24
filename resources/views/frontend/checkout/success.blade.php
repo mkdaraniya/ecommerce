@@ -51,6 +51,13 @@
                                             <tr>
                                                 <td>
                                                     <span class="fw-semibold">{{ $item->product->name ?? $item->name }}</span>
+                                                    @if($item->variant_attributes)
+                                                        <small class="text-muted d-block">
+                                                            @foreach($item->variant_attributes as $attrName => $attrValue)
+                                                                <span class="me-2">{{ $attrName }}: <strong>{{ $attrValue }}</strong></span>
+                                                            @endforeach
+                                                        </small>
+                                                    @endif
                                                 </td>
                                                 <td class="text-end">{{ number_format($item->price, 2) }} {{ config('settings.currency', 'USD') }}</td>
                                                 <td class="text-center">{{ $item->quantity }}</td>

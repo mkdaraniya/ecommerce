@@ -117,6 +117,8 @@ class VendorController extends Controller
                 'phone' => 'nullable|string|max:20',
                 'description' => 'nullable|string',
                 'commission_rate' => 'nullable|numeric|min:0|max:100',
+                'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+                'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             ]);
 
             $vendor = Vendor::create($request->all());
@@ -150,6 +152,8 @@ class VendorController extends Controller
                 'description' => 'nullable|string',
                 'commission_rate' => 'nullable|numeric|min:0|max:100',
                 'status' => 'nullable|in:pending,approved,rejected,suspended',
+                'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
+                'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
             ]);
 
             $vendor->update($request->all());

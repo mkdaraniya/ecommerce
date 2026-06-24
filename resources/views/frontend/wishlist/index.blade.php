@@ -31,7 +31,6 @@
                                             </a>
                                             <form action="{{ route('customer.wishlist.toggle', $item->product->id) }}" method="POST" class="position-absolute top-0 end-0 m-2">
                                                 @csrf
-                                                @method('DELETE')
                                                 <button type="submit" class="btn btn-danger btn-sm rounded-circle" style="width:32px;height:32px;">
                                                     <i class="fas fa-times"></i>
                                                 </button>

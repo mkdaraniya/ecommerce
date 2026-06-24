@@ -5,12 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', config('app.name'))</title>
-    <meta name="description" content="@yield('meta_description', config('app.description', ''))">
-    <meta name="keywords" content="@yield('meta_keywords', '')">
-    <meta name="author" content="{{ config('app.name') }}">
+    @php
+        $seoMetaTitle = config('seo.meta_title', 'ShopGrid – Multi-Vendor Ecommerce Marketplace Demo');
+        $seoMetaDescription = config('seo.meta_description', 'ShopGrid is a feature-rich multi-vendor ecommerce marketplace built with Laravel. Browse products from multiple vendors, manage orders, and experience a full-fledged online shopping platform demo.');
+        $seoMetaKeywords = config('seo.meta_keywords', 'ecommerce, marketplace, multi-vendor, laravel, online shopping, demo, shopgrid');
+        $seoOgTitle = config('seo.og_title', 'ShopGrid – Multi-Vendor Ecommerce Marketplace');
+        $seoOgDescription = config('seo.og_description', 'Explore ShopGrid – a complete multi-vendor ecommerce platform demo built with Laravel.');
+        $seoOgImage = config('seo.og_image', '');
+    @endphp
+    <title>@yield('title', $seoMetaTitle)</title>
+    <meta name="description" content="@yield('meta_description', $seoMetaDescription)">
+    <meta name="keywords" content="@yield('meta_keywords', $seoMetaKeywords)">
+    <meta name="author" content="{{ config('settings.site_name', config('app.name')) }}">
 
-    @yield('og_tags')
+    <meta property="og:title" content="@yield('og_title', $seoOgTitle)">
+    <meta property="og:description" content="@yield('og_description', $seoOgDescription)">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @if($seoOgImage)<meta property="og:image" content="{{ $seoOgImage }}">@endif
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('og_title', $seoOgTitle)">
+    <meta name="twitter:description" content="@yield('og_description', $seoOgDescription)">
+    @if($seoOgImage)<meta name="twitter:image" content="{{ $seoOgImage }}">@endif
+
+    @if(config('seo.header_scripts')){!! config('seo.header_scripts') !!}@endif
 
     <link rel="icon" type="image/x-icon" href="{{ asset('favicon.ico') }}">
 
@@ -44,5 +63,6 @@
     <script src="{{ asset('js/app.js') }}"></script>
     @include('frontend.partials.scripts')
     @stack('scripts')
+    @if(config('seo.footer_scripts')){!! config('seo.footer_scripts') !!}@endif
 </body>
 </html>

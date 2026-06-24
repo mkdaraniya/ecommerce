@@ -58,7 +58,7 @@ class BlogPostController extends Controller
                 return '<span class="badge bg-info badge-status">' . e($name) . '</span>';
             })->implode(' ');
 
-            $placeholder = 'https://placehold.co/40x40/e2e8f0/64748b?text=Blog';
+            $placeholder = asset('images/placeholders/blog.svg');
             $image = $post->featured_image
                 ? '<img src="' . asset('storage/' . $post->featured_image) . '" style="width:40px;height:40px;object-fit:cover;" class="rounded" onerror="this.onerror=null;this.src=\'' . $placeholder . '\'">'
                 : '<img src="' . $placeholder . '" style="width:40px;height:40px;object-fit:cover;" class="rounded">';
@@ -118,7 +118,7 @@ class BlogPostController extends Controller
             ]);
 
             $postData = $request->except(['featured_image', 'tags', 'category_id']);
-            $postData['slug'] = $request->slug ?? Str::slug($request->title);
+            $postData['slug'] = generateUniqueSlug(\App\Models\BlogPost::class, $request->slug ?? $request->title);
             $postData['author_id'] = auth()->id();
 
             if ($request->hasFile('featured_image')) {
@@ -172,7 +172,7 @@ class BlogPostController extends Controller
             ]);
 
             $postData = $request->except(['featured_image', 'tags', 'category_id']);
-            $postData['slug'] = $request->slug ?? Str::slug($request->title);
+            $postData['slug'] = generateUniqueSlug(\App\Models\BlogPost::class, $request->slug ?? $request->title, $id);
 
             if ($request->hasFile('featured_image')) {
                 $postData['featured_image'] = $request->file('featured_image')->store('blog', 'public');

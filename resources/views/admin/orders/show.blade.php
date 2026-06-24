@@ -34,8 +34,12 @@
                                             <img src="{{ $item->product->default_image ?: imageUrl(null, 'product') }}" class="rounded" style="width:40px;height:40px;object-fit:cover;">
                                             <div>
                                                 <span class="fw-semibold small">{{ $item->product->name ?? $item->name }}</span>
-                                                @if($item->attributes)
-                                                    <br><small class="text-muted">{{ is_array($item->attributes) ? implode(', ', $item->attributes) : $item->attributes }}</small>
+                                                @if($item->variant_attributes)
+                                                    <br><small class="text-muted">
+                                                        @foreach($item->variant_attributes as $attrName => $attrValue)
+                                                            <span class="me-2">{{ $attrName }}: <strong>{{ $attrValue }}</strong></span>
+                                                        @endforeach
+                                                    </small>
                                                 @endif
                                             </div>
                                         </div>
@@ -65,52 +69,44 @@
                 </div>
                 <div class="card-body">
                     <div class="timeline">
-                        @forelse($order->statusHistory ?? [] as $history)
+                        @forelse($order->statuses ?? [] as $history)
                             <div class="d-flex gap-3 mb-3">
                                 <div class="timeline-dot mt-1">
                                     <div class="rounded-circle bg-primary" style="width:12px;height:12px;"></div>
                                 </div>
                                 <div>
                                     <span class="fw-semibold">{{ ucfirst($history->status) }}</span>
-                                    <span class="text-muted small ms-2">{{ $history->created_at->format('M d, Y h:i A') }}</span>
+                                    <span class="text-muted small ms-2">{{ $history->created_at?->format('M d, Y h:i A') ?: 'N/A' }}</span>
                                     @if($history->comment)
                                         <p class="mb-0 small text-muted">{{ $history->comment }}</p>
                                     @endif
                                 </div>
                             </div>
                         @empty
-                            <div class="d-flex gap-3 mb-3">
-                                <div class="timeline-dot mt-1">
-                                    <div class="rounded-circle bg-warning" style="width:12px;height:12px;"></div>
-                                </div>
-                                <div>
-                                    <span class="fw-semibold">Pending</span>
-                                    <span class="text-muted small ms-2">{{ $order->created_at->format('M d, Y h:i A') }}</span>
-                                    <p class="mb-0 small text-muted">Order placed</p>
-                                </div>
-                            </div>
-                            @if($order->status === 'processing' || $order->status === 'shipped' || $order->status === 'delivered')
-                                <div class="d-flex gap-3 mb-3">
-                                    <div class="timeline-dot mt-1"><div class="rounded-circle bg-info" style="width:12px;height:12px;"></div></div>
-                                    <div><span class="fw-semibold">Processing</span></div>
-                                </div>
-                            @endif
-                            @if($order->status === 'shipped' || $order->status === 'delivered')
-                                <div class="d-flex gap-3 mb-3">
-                                    <div class="timeline-dot mt-1"><div class="rounded-circle bg-primary" style="width:12px;height:12px;"></div></div>
-                                    <div><span class="fw-semibold">Shipped</span></div>
-                                </div>
-                            @endif
-                            @if($order->status === 'delivered')
-                                <div class="d-flex gap-3 mb-3">
-                                    <div class="timeline-dot mt-1"><div class="rounded-circle bg-success" style="width:12px;height:12px;"></div></div>
-                                    <div><span class="fw-semibold">Delivered</span></div>
-                                </div>
-                            @endif
-                            @if($order->status === 'cancelled')
+                            @php
+                                $allStatuses = config('marketplace.order.statuses', ['pending', 'confirmed', 'processing', 'packed', 'shipped', 'delivered', 'cancelled', 'returned', 'refunded', 'failed']);
+                                $forwardStatuses = ['pending', 'confirmed', 'processing', 'packed', 'shipped', 'delivered'];
+                                $colorMap = ['pending'=>'warning', 'confirmed'=>'info', 'processing'=>'info', 'packed'=>'primary', 'shipped'=>'primary', 'delivered'=>'success', 'cancelled'=>'danger', 'returned'=>'warning', 'refunded'=>'secondary', 'failed'=>'danger'];
+                                $currentIdx = array_search($order->status, $forwardStatuses);
+                            @endphp
+                            @foreach($forwardStatuses as $i => $s)
+                                @if($currentIdx !== false && $i <= $currentIdx)
+                                    <div class="d-flex gap-3 mb-3">
+                                        <div class="timeline-dot mt-1"><div class="rounded-circle bg-{{ $colorMap[$s] ?? 'secondary' }}" style="width:12px;height:12px;"></div></div>
+                                        <div>
+                                            <span class="fw-semibold">{{ ucfirst($s) }}</span>
+                                            @if($i === 0)
+                                                <span class="text-muted small ms-2">{{ $order->created_at->format('M d, Y h:i A') }}</span>
+                                                <p class="mb-0 small text-muted">Order placed</p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endif
+                            @endforeach
+                            @if(in_array($order->status, ['cancelled', 'returned', 'refunded', 'failed']))
                                 <div class="d-flex gap-3 mb-3">
                                     <div class="timeline-dot mt-1"><div class="rounded-circle bg-danger" style="width:12px;height:12px;"></div></div>
-                                    <div><span class="fw-semibold text-danger">Cancelled</span></div>
+                                    <div><span class="fw-semibold text-danger">{{ ucfirst($order->status) }}</span></div>
                                 </div>
                             @endif
                         @endforelse
@@ -129,16 +125,16 @@
                         @csrf
                         <div class="mb-2">
                             <select name="status" class="form-select form-select-sm">
-                                <option value="pending" {{ $order->status === 'pending' ? 'selected' : '' }}>Pending</option>
-                                <option value="processing" {{ $order->status === 'processing' ? 'selected' : '' }}>Processing</option>
-                                <option value="shipped" {{ $order->status === 'shipped' ? 'selected' : '' }}>Shipped</option>
-                                <option value="delivered" {{ $order->status === 'delivered' ? 'selected' : '' }}>Delivered</option>
-                                <option value="cancelled" {{ $order->status === 'cancelled' ? 'selected' : '' }}>Cancelled</option>
-                                <option value="refunded" {{ $order->status === 'refunded' ? 'selected' : '' }}>Refunded</option>
+                                @foreach($allowedTransitions ?? [] as $transition)
+                                    <option value="{{ $transition }}">{{ ucfirst($transition) }}</option>
+                                @endforeach
+                                @if(empty($allowedTransitions))
+                                    <option value="{{ $order->status }}" selected>{{ ucfirst($order->status) }} (no changes allowed)</option>
+                                @endif
                             </select>
                         </div>
                         <div class="mb-2">
-                            <textarea name="comment" class="form-control form-control-sm" rows="2" placeholder="Comment (optional)"></textarea>
+                            <textarea name="notes" class="form-control form-control-sm" rows="2" placeholder="Comment (optional)"></textarea>
                         </div>
                         <button type="submit" class="btn btn-primary btn-sm w-100">
                             <i class="bi bi-arrow-up-circle me-1"></i>Update Status

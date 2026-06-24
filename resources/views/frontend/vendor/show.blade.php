@@ -5,7 +5,7 @@
 
 @section('content')
     @include('frontend.partials.breadcrumb', ['items' => [
-        ['label' => 'Vendors', 'url' => route('products.index')],
+        ['label' => 'Vendors', 'url' => route('vendors.index')],
         ['label' => $vendor->store_name]
     ]])
 

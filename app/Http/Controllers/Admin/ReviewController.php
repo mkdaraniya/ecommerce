@@ -47,7 +47,9 @@ class ReviewController extends Controller
 
     public function destroy($id)
     {
-        Review::findOrFail($id)->delete();
-        return redirect()->route('admin.reviews.index')->with('success', 'Review deleted successfully');
+        return $this->tryCatch(function () use ($id) {
+            Review::findOrFail($id)->delete();
+            return $this->successResponse(null, 'Review deleted successfully');
+        });
     }
 }

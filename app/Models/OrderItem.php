@@ -56,6 +56,14 @@ class OrderItem extends Model
         return $this->product_sku;
     }
 
+    public function getPriceAttribute()
+    {
+        if ($this->unit_price > 0) {
+            return $this->unit_price;
+        }
+        return $this->product?->price ?: $this->unit_price;
+    }
+
     public function getTaxAttribute()
     {
         return $this->tax_total;

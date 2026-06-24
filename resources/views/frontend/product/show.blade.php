@@ -7,7 +7,7 @@
 @section('og_tags')
     <meta property="og:title" content="{{ $product->name }}">
     <meta property="og:description" content="{{ Str::limit(strip_tags($product->description), 160) }}">
-    <meta property="og:image" content="{{ asset($product->featured_image) }}">
+    <meta property="og:image" content="{{ $product->default_image ?: imageUrl(null, 'product') }}">
     <meta property="og:type" content="product">
     <meta property="product:price:amount" content="{{ $product->price }}">
     <meta property="product:price:currency" content="{{ config('settings.currency', 'USD') }}">
@@ -25,7 +25,7 @@
             <div class="row g-4">
                 <div class="col-lg-6">
                     <div class="position-relative">
-                        <img src="{{ imageUrl($product->featured_image, 'product') }}"
+                        <img src="{{ $product->default_image ?: imageUrl(null, 'product') }}"
                              class="img-fluid rounded-3 w-100" alt="{{ $product->name }}"
                              id="mainProductImage" style="max-height:500px;object-fit:cover;">
                         @if($product->is_featured)
@@ -34,11 +34,11 @@
                     </div>
                     @if($product->images->count() > 0)
                         <div class="d-flex gap-2 mt-3">
-                            <img src="{{ imageUrl($product->featured_image, 'product') }}"
+                            <img src="{{ $product->default_image ?: imageUrl(null, 'product') }}"
                                  class="img-thumbnail product-thumb active" style="width:80px;height:80px;object-fit:cover;cursor:pointer;"
                                  onclick="changeImage(this.src)">
                             @foreach($product->images as $image)
-                                <img src="{{ imageUrl($image->path, 'product') }}"
+                                <img src="{{ $image->image_url ?: imageUrl(null, 'product') }}"
                                      class="img-thumbnail product-thumb" style="width:80px;height:80px;object-fit:cover;cursor:pointer;"
                                      onclick="changeImage(this.src)">
                             @endforeach
@@ -58,11 +58,11 @@
 
                     <div class="d-flex align-items-center gap-3 mb-3">
                         <div>
-                            @php $rating = round($product->reviews()->avg('rating') ?? 0); @endphp
+                            @php $reviews = $product->relationLoaded('reviews') ? $product->reviews : collect(); $avgRating = round($reviews->avg('rating') ?? 0); @endphp
                             @for($i = 1; $i <= 5; $i++)
-                                <i class="fas fa-star {{ $i <= $rating ? 'text-warning' : 'text-muted' }}"></i>
+                                <i class="fas fa-star {{ $i <= $avgRating ? 'text-warning' : 'text-muted' }}"></i>
                             @endfor
-                            <small class="text-muted ms-1">({{ $product->reviews()->count() }} reviews)</small>
+                            <small class="text-muted ms-1">({{ $reviews->count() }} reviews)</small>
                         </div>
                         <small class="text-muted">
                             <i class="fas fa-shopping-bag me-1"></i>{{ $product->orderItems()->sum('quantity') ?? 0 }} sold
@@ -77,6 +77,25 @@
                         @endif
                     </div>
 
+                    @if($product->relationLoaded('bundle') && $product->bundle)
+                        <div class="alert alert-info py-2 px-3 mb-3">
+                            <strong><i class="fas fa-tags me-1"></i>Bundle Offer</strong>
+                            @if($product->bundle->discount_type === 'percentage')
+                                <span class="badge bg-success ms-2">{{ $product->bundle->discount_value }}% off</span>
+                            @else
+                                <span class="badge bg-success ms-2">{{ number_format($product->bundle->discount_value, 2) }} {{ config('settings.currency', 'USD') }} off</span>
+                            @endif
+                            @if($product->bundle->relationLoaded('items') && $product->bundle->items->count() > 0)
+                                <div class="mt-1 small">
+                                    <span class="text-muted">Includes:</span>
+                                    @foreach($product->bundle->items as $bi)
+                                        <span class="badge bg-light text-dark me-1">{{ $bi->product?->name ?? 'Product' }} x{{ $bi->quantity }}</span>
+                                    @endforeach
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+
                     <div class="mb-3">
                         <p class="mb-0">{!! Str::limit(strip_tags($product->short_description ?? $product->description), 200) !!}</p>
                     </div>
@@ -86,23 +105,49 @@
                     <form id="addToCartForm" action="{{ route('cart.add') }}" method="POST">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
+                        <input type="hidden" name="variant_id" id="selectedVariantId" value="">
 
-                        @if($product->attributes->count() > 0)
-                            @foreach($product->attributes->groupBy('name') as $attrName => $attrs)
-                                <div class="mb-3">
-                                    <label class="form-label fw-semibold">{{ $attrName }}</label>
-                                    <div class="d-flex flex-wrap gap-2">
-                                        @foreach($attrs as $attr)
-                                            <label class="variant-option btn btn-outline-secondary btn-sm {{ $loop->first ? 'active' : '' }}">
-                                                <input type="radio" name="attributes[{{ $attrName }}]" value="{{ $attr->value }}"
-                                                       class="d-none" {{ $loop->first ? 'checked' : '' }}
-                                                       data-price="{{ $attr->price_adjustment ?? 0 }}"
-                                                       data-stock="{{ $attr->stock ?? 0 }}">
-                                                {{ $attr->value }}
-                                            </label>
-                                        @endforeach
+                        @php
+                            $visibleAttributes = $product->attributes->filter(fn($a) => $a->is_visible_on_product_page);
+                            $hasVariants = $product->variants->count() > 0;
+                            $variantMap = [];
+                            if ($hasVariants) {
+                                foreach ($product->variants as $v) {
+                                    $v->load('attributes.attribute', 'attributes.attributeValue');
+                                    $keyParts = [];
+                                    foreach ($v->attributes as $va) {
+                                        $keyParts[] = $va->attribute->name . '=' . $va->attributeValue->value;
+                                    }
+                                    sort($keyParts);
+                                    $key = implode('|||', $keyParts);
+                                    $variantMap[$key] = [
+                                        'id' => $v->id,
+                                        'price' => (float)($v->price ?? $product->price),
+                                        'compare_price' => (float)($v->compare_price ?? 0),
+                                        'stock' => $v->stock_qty ?? 0,
+                                        'sku' => $v->sku ?? '',
+                                    ];
+                                }
+                            }
+                        @endphp
+
+                        @if($visibleAttributes->count() > 0)
+                            @foreach($visibleAttributes as $attr)
+                                @php $attrValues = $attr->values->filter(fn($v) => $v->attributeValue); @endphp
+                                @if($attrValues->count() > 0)
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">{{ $attr->attribute->name }}</label>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            @foreach($attrValues as $value)
+                                                <label class="variant-option btn btn-outline-secondary btn-sm {{ $loop->first ? 'active' : '' }}">
+                                                    <input type="radio" name="attributes[{{ $attr->attribute->name }}]" value="{{ $value->attributeValue->value }}"
+                                                           class="d-none" {{ $loop->first ? 'checked' : '' }}>
+                                                    {{ $value->attributeValue->value }}
+                                                </label>
+                                            @endforeach
+                                        </div>
                                     </div>
-                                </div>
+                                @endif
                             @endforeach
                         @endif
 
@@ -110,24 +155,25 @@
                             <label class="form-label fw-semibold">Quantity</label>
                             <div class="input-group" style="max-width:150px;">
                                 <button type="button" class="btn btn-outline-secondary" onclick="decrementQty()">-</button>
-                                <input type="number" name="quantity" id="quantity" class="form-control text-center" value="1" min="1" max="{{ $product->stock_qty ?? 999 }}">
+                                <input type="number" name="quantity" id="quantity" class="form-control text-center" value="1" min="1" max="999">
                                 <button type="button" class="btn btn-outline-secondary" onclick="incrementQty()">+</button>
                             </div>
-                            <small class="text-muted">{{ $product->stock_qty ?? 0 }} items available</small>
+                            <small class="text-muted" id="stockDisplay">{{ $product->stock_qty ?? 0 }} items available</small>
                         </div>
 
-                        @if($product->stock_qty > 0)
-                            <div class="d-flex gap-2 mb-3">
-                                <button type="submit" class="btn btn-primary btn-lg flex-grow-1 add-to-cart-btn">
-                                    <i class="fas fa-shopping-cart me-2"></i>Add to Cart
-                                </button>
-                                <button type="button" class="btn btn-success btn-lg flex-grow-1 buy-now-btn">
-                                    <i class="fas fa-bolt me-2"></i>Buy Now
-                                </button>
-                            </div>
-                        @else
-                            <div class="alert alert-warning">This product is currently out of stock.</div>
-                        @endif
+                        <div class="mb-3" id="variantPriceDisplay" style="display:none;">
+                            <span class="fw-bold text-primary fs-3" id="variantPrice"></span>
+                            <span class="text-muted text-decoration-line-through ms-2 fs-5" id="variantComparePrice" style="display:none;"></span>
+                        </div>
+
+                        <div class="d-flex gap-2 mb-3" id="addToCartButtons">
+                            <button type="submit" class="btn btn-primary btn-lg flex-grow-1 add-to-cart-btn">
+                                <i class="fas fa-shopping-cart me-2"></i>Add to Cart
+                            </button>
+                            <button type="button" class="btn btn-success btn-lg flex-grow-1 buy-now-btn">
+                                <i class="fas fa-bolt me-2"></i>Buy Now
+                            </button>
+                        </div>
                     </form>
 
                     <div class="d-flex gap-3">
@@ -167,7 +213,7 @@
                     </li>
                 @endif
                 <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button">Reviews ({{ $product->reviews()->count() }})</button>
+                    <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button">Reviews ({{ $reviews->count() }})</button>
                 </li>
             </ul>
             <div class="tab-content p-4 bg-white border border-top-0 rounded-bottom" id="productTabsContent">
@@ -176,15 +222,19 @@
                         {!! $product->description !!}
                     </div>
                 </div>
-                @if($product->attributes->count() > 0)
+                @php $visibleAttributes = $product->attributes->filter(fn($a) => $a->is_visible_on_product_page); @endphp
+                @if($visibleAttributes->count() > 0)
                     <div class="tab-pane fade" id="additional" role="tabpanel">
                         <table class="table table-bordered">
                             <tbody>
-                                @foreach($product->attributes->groupBy('name') as $attrName => $attrs)
-                                    <tr>
-                                        <th class="bg-light" style="width:200px;">{{ $attrName }}</th>
-                                        <td>{{ $attrs->pluck('value')->implode(', ') }}</td>
-                                    </tr>
+                                @foreach($visibleAttributes as $attr)
+                                    @php $attrValues = $attr->values->filter(fn($v) => $v->attributeValue)->pluck('attributeValue.value')->implode(', '); @endphp
+                                    @if($attrValues)
+                                        <tr>
+                                            <th class="bg-light" style="width:200px;">{{ $attr->attribute->name }}</th>
+                                            <td>{{ $attrValues }}</td>
+                                        </tr>
+                                    @endif
                                 @endforeach
                             </tbody>
                         </table>
@@ -192,11 +242,12 @@
                 @endif
                 <div class="tab-pane fade" id="reviews" role="tabpanel">
                     @php
-                        $avgRating = round($product->reviews()->avg('rating') ?? 0, 1);
-                        $reviewCount = $product->reviews()->count();
+                        $approvedReviews = $reviews->where('is_approved', true);
+                        $avgRating = round($approvedReviews->avg('rating') ?? 0, 1);
+                        $reviewCount = $approvedReviews->count();
                         $ratingDistribution = [];
                         for($i = 5; $i >= 1; $i--) {
-                            $ratingDistribution[$i] = $product->reviews()->where('rating', $i)->count();
+                            $ratingDistribution[$i] = $approvedReviews->where('rating', $i)->count();
                         }
                     @endphp
                     <div class="row">
@@ -242,6 +293,12 @@
                                     </div>
                                 </div>
                                 <p class="mb-0 mt-1">{{ $review->comment }}</p>
+                                @if($review->reply)
+                                    <div class="bg-light rounded p-2 mt-2 ms-4 border-start border-3 border-primary">
+                                        <small class="fw-semibold text-primary"><i class="fas fa-store me-1"></i>Seller's response:</small>
+                                        <p class="mb-0 small">{{ $review->reply }}</p>
+                                    </div>
+                                @endif
                                 @if($review->media && $review->media->count() > 0)
                                     <div class="d-flex gap-2 mt-2">
                                         @foreach($review->media as $img)
@@ -316,6 +373,8 @@
 
 @push('scripts')
     <script>
+        var variantMap = {!! json_encode($variantMap) !!};
+
         function changeImage(src) {
             document.getElementById('mainProductImage').src = src;
             document.querySelectorAll('.product-thumb').forEach(t => t.classList.remove('active'));
@@ -342,6 +401,51 @@
             } else {
                 navigator.clipboard.writeText(window.location.href);
                 toastSuccess('Link copied to clipboard!');
+            }
+        }
+
+        function resolveVariant() {
+            var radios = document.querySelectorAll('#addToCartForm input[type="radio"][name^="attributes["]');
+            var selected = {};
+            radios.forEach(function(r) {
+                if (r.checked) {
+                    var match = r.name.match(/attributes\[(.+)\]/);
+                    if (match) selected[match[1]] = r.value;
+                }
+            });
+
+            var keys = Object.keys(selected).sort().map(function(k) { return k + '=' + selected[k]; });
+            var key = keys.join('|||');
+
+            var variant = variantMap[key];
+            var variantIdInput = document.getElementById('selectedVariantId');
+            var priceDisplay = document.getElementById('variantPriceDisplay');
+            var priceEl = document.getElementById('variantPrice');
+            var compareEl = document.getElementById('variantComparePrice');
+            var stockDisplay = document.getElementById('stockDisplay');
+            var qtyInput = document.getElementById('quantity');
+            var addToCartBtns = document.getElementById('addToCartButtons');
+
+            if (variant) {
+                variantIdInput.value = variant.id;
+                priceDisplay.style.display = 'block';
+                priceEl.textContent = parseFloat(variant.price).toFixed(2) + ' {{ config("settings.currency", "USD") }}';
+                if (variant.compare_price > 0) {
+                    compareEl.style.display = 'inline';
+                    compareEl.textContent = parseFloat(variant.compare_price).toFixed(2) + ' {{ config("settings.currency", "USD") }}';
+                } else {
+                    compareEl.style.display = 'none';
+                }
+                stockDisplay.textContent = variant.stock + ' items available';
+                qtyInput.max = variant.stock > 0 ? variant.stock : 999;
+                if (qtyInput.value > qtyInput.max) qtyInput.value = qtyInput.max;
+                addToCartBtns.style.display = variant.stock > 0 ? 'flex' : 'none';
+            } else {
+                variantIdInput.value = '';
+                priceDisplay.style.display = 'none';
+                stockDisplay.textContent = '{{ $product->stock_qty ?? 0 }} items available';
+                qtyInput.max = '{{ $product->stock_qty ?? 999 }}';
+                addToCartBtns.style.display = 'flex';
             }
         }
 
@@ -390,15 +494,21 @@
             });
         });
 
-        document.querySelectorAll('.variant-option').forEach(option => {
+        document.querySelectorAll('.variant-option').forEach(function(option) {
             option.addEventListener('click', function() {
-                let parent = this.closest('.mb-3');
-                parent.querySelectorAll('.variant-option').forEach(o => o.classList.remove('active', 'btn-primary'));
+                var parent = this.closest('.mb-3');
+                parent.querySelectorAll('.variant-option').forEach(function(o) {
+                    o.classList.remove('active', 'btn-primary');
+                    o.classList.add('btn-outline-secondary');
+                });
                 this.classList.add('active', 'btn-primary');
                 this.classList.remove('btn-outline-secondary');
                 this.querySelector('input[type="radio"]').checked = true;
+                resolveVariant();
             });
         });
+
+        resolveVariant();
     </script>
 
     <style>
