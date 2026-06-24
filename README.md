@@ -12,12 +12,11 @@ A comprehensive, feature-rich multi-vendor ecommerce marketplace built with Lara
 - Secure checkout with multiple payment gateways (Stripe, PayPal)
 - Order tracking and history
 - Product reviews and ratings
-- Multiple shipping addresses
 - Coupon and discount code support
 
 ### For Vendors
 - Vendor registration and onboarding
-- Product management (CRUD) with bulk import
+- Product management (CRUD)
 - Inventory management with low stock alerts
 - Order management and fulfillment
 - Sales analytics and reports
@@ -37,7 +36,7 @@ A comprehensive, feature-rich multi-vendor ecommerce marketplace built with Lara
 - SEO settings management
 - System configuration
 - Activity logging and audit trails
-- Financial reports and analytics
+- Sales reports and analytics
 
 ## Technology Stack
 
@@ -49,25 +48,30 @@ A comprehensive, feature-rich multi-vendor ecommerce marketplace built with Lara
 | Composer | 2.x |
 | Node.js | 18.x+ |
 | NPM | 9.x+ |
-| Intervention Image | ^2.7 |
-| Laravel Passport | ^11.8 |
 | Laravel Sanctum | ^3.3 |
-| Laravel Socialite | ^5.5 |
-| Stripe PHP SDK | ^7.0 |
-| PayPal REST API | ^1.14 |
 | Spatie Sitemap | ^7.0 |
+| Spatie Robots Middleware | ^1.0 |
+| Guzzle HTTP Client | ^7.2 |
+
+### Required Packages (not included)
+These services are implemented in code but require additional Composer packages:
+
+| Package | Used For |
+|---------|----------|
+| `stripe/stripe-php` | Stripe payment processing |
+| `paypal/rest-api-sdk-php` | PayPal payment processing |
+| `intervention/image` | Image resizing and optimization |
+| `barryvdh/laravel-dompdf` | Invoice PDF generation |
 
 ## Architecture Overview
 
 The application follows the MVC (Model-View-Controller) architectural pattern with Laravel's service container and facade system. Key architectural decisions include:
 
-- **Repository Pattern**: Encapsulates data access logic (optional implementation)
-- **Event-Driven Architecture**: Uses Laravel events and listeners for decoupled communication
 - **Service Layer**: Business logic is encapsulated in service classes
+- **Event-Driven Architecture**: Uses Laravel events and listeners for decoupled communication
 - **Observer Pattern**: Model observers handle side effects and logging
 - **Policy-Based Authorization**: Fine-grained access control with Laravel policies
-- **API-First Design**: RESTful API endpoints for frontend and mobile apps
-- **Queue-Based Processing**: Email notifications and heavy tasks are queued
+- **RESTful API**: API endpoints for frontend and mobile app integration
 
 ## Folder Structure
 
@@ -164,7 +168,32 @@ MAIL_PORT=2525
 MAIL_USERNAME=null
 MAIL_PASSWORD=null
 MAIL_ENCRYPTION=tls
+```
 
+### Step 4: Install Optional Payment & Image Packages
+
+For Stripe payments:
+```bash
+composer require stripe/stripe-php
+```
+
+For PayPal payments:
+```bash
+composer require paypal/rest-api-sdk-php
+```
+
+For image resizing:
+```bash
+composer require intervention/image
+```
+
+For invoice PDF generation:
+```bash
+composer require barryvdh/laravel-dompdf
+```
+
+Configure credentials in `.env`:
+```env
 STRIPE_KEY=pk_test_xxxxxxxx
 STRIPE_SECRET=sk_test_xxxxxxxx
 
@@ -172,20 +201,20 @@ PAYPAL_CLIENT_ID=xxxxxxxx
 PAYPAL_SECRET=xxxxxxxx
 ```
 
-### Step 4: Database Setup
+### Step 5: Database Setup
 
 ```bash
 php artisan migrate
 php artisan db:seed
 ```
 
-### Step 5: Storage Link
+### Step 6: Storage Link
 
 ```bash
 php artisan storage:link
 ```
 
-### Step 6: Start Development Server
+### Step 7: Start Development Server
 
 ```bash
 php artisan serve
@@ -241,7 +270,7 @@ Complete user lifecycle management with registration, authentication, profile ma
 Vendor registration, approval workflow, store profile management, staff accounts, and payout management.
 
 ### Product Management
-Full product CRUD with support for simple, variable, and bundle product types. Includes inventory tracking, image galleries, attributes, and SEO metadata.
+Full product CRUD with support for simple and variable product types. Includes inventory tracking, image galleries, attributes, variants, and SEO metadata.
 
 ### Category & Brand Management
 Hierarchical category tree with unlimited depth. Brand management with logo and website support.
@@ -275,54 +304,80 @@ Sales reports, vendor performance analytics, product performance, customer insig
 
 ## API Documentation
 
-The application provides a comprehensive RESTful API. Below is an overview of available endpoints:
+The application provides a RESTful API (V1) authenticated via Laravel Sanctum. Below is an overview of available endpoints:
 
 ### Authentication
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/auth/register` | Register new user |
-| POST | `/api/auth/login` | Login user |
-| POST | `/api/auth/logout` | Logout user |
-| GET | `/api/auth/user` | Get authenticated user |
-| PUT | `/api/auth/profile` | Update profile |
+| POST | `/api/v1/auth/register` | Register new user |
+| POST | `/api/v1/auth/login` | Login user |
+| POST | `/api/v1/auth/logout` | Logout user |
+| GET | `/api/v1/auth/user` | Get authenticated user |
+| POST | `/api/v1/auth/forgot-password` | Request password reset |
+| POST | `/api/v1/auth/reset-password` | Reset password |
 
 ### Products
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/products` | List products |
-| GET | `/api/products/{id}` | Get product details |
-| POST | `/api/products` | Create product (vendor) |
-| PUT | `/api/products/{id}` | Update product (vendor) |
-| DELETE | `/api/products/{id}` | Delete product (vendor) |
+| GET | `/api/v1/products` | List products |
+| GET | `/api/v1/products/featured` | Featured products |
+| GET | `/api/v1/products/best-sellers` | Best selling products |
+| GET | `/api/v1/products/new-arrivals` | New arrivals |
+| GET | `/api/v1/products/{id}` | Get product details |
+| GET | `/api/v1/products/{id}/related` | Related products |
 
 ### Categories
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/categories` | List categories |
-| GET | `/api/categories/{id}` | Get category with products |
+| GET | `/api/v1/categories` | List categories |
+| GET | `/api/v1/categories/{id}` | Get category with products |
+| GET | `/api/v1/categories/{id}/products` | Category products |
 
 ### Cart
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/cart` | Get cart items |
-| POST | `/api/cart/add` | Add to cart |
-| PUT | `/api/cart/{id}` | Update cart item |
-| DELETE | `/api/cart/{id}` | Remove from cart |
+| GET | `/api/v1/cart` | Get cart items |
+| POST | `/api/v1/cart/add` | Add to cart |
+| PUT | `/api/v1/cart/{id}` | Update cart item |
+| DELETE | `/api/v1/cart/{id}` | Remove from cart |
+| DELETE | `/api/v1/cart` | Clear cart |
+| POST | `/api/v1/cart/coupon` | Apply coupon |
+| DELETE | `/api/v1/cart/coupon` | Remove coupon |
 
 ### Orders
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| GET | `/api/orders` | List user orders |
-| POST | `/api/orders` | Place order |
-| GET | `/api/orders/{id}` | Get order details |
+| GET | `/api/v1/orders` | List user orders |
+| GET | `/api/v1/orders/{id}` | Get order details |
+| POST | `/api/v1/orders/{id}/cancel` | Cancel order |
+| GET | `/api/v1/orders/{id}/track` | Track order |
 
 ### Checkout
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| POST | `/api/checkout` | Process checkout |
-| GET | `/api/shipping-methods` | Get shipping methods |
+| POST | `/api/v1/checkout` | Process checkout |
+| GET | `/api/v1/checkout/success/{orderId}` | Checkout success |
 
-For full API documentation, see `/api/documentation` or import the Postman collection from `/docs/postman.json`.
+### Other
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/v1/brands` | List brands |
+| GET | `/api/v1/vendors` | List vendors |
+| GET | `/api/v1/search` | Search products |
+| GET | `/api/v1/currencies` | List currencies |
+| POST | `/api/v1/coupons/validate` | Validate coupon |
+| GET | `/api/v1/cms/{slug}` | Get CMS page |
+| GET | `/api/v1/settings/public` | Public settings |
+| GET | `/api/v1/wishlist` | Get wishlist |
+| POST | `/api/v1/wishlist/{productId}` | Toggle wishlist |
+| GET | `/api/v1/addresses` | List addresses |
+| POST | `/api/v1/addresses` | Create address |
+| GET | `/api/v1/notifications` | List notifications |
+| POST | `/api/v1/notifications/{id}/read` | Mark notification read |
+| POST | `/api/v1/notifications/read-all` | Mark all read |
+| GET | `/api/v1/products/{productId}/reviews` | List reviews |
+| POST | `/api/v1/products/{productId}/reviews` | Submit review |
+| POST | `/api/v1/reviews/{id}/helpful` | Mark review helpful |
 
 ## Admin Panel Guide
 
@@ -378,13 +433,12 @@ Overview of vendor-specific metrics: total sales, orders, products, revenue, and
 - Add new products with images, attributes, and variants
 - Edit existing products
 - Manage inventory and stock levels
-- Bulk product import/export
 - Product categories and tags
 
 ### Order Management
 - View incoming orders
 - Update order status (processing, shipped, delivered)
-- Generate packing slips and shipping labels
+- Generate packing slips
 - Handle returns and refunds
 
 ### Store Profile
@@ -438,7 +492,7 @@ View recent orders, wishlist items, and account summary.
 - **CSRF Protection**: All forms include CSRF tokens
 - **XSS Prevention**: Blade templating auto-escapes output
 - **SQL Injection**: Eloquent ORM uses parameter binding
-- **Authentication**: Laravel's built-in authentication with passport for API
+- **Authentication**: Laravel's built-in authentication with Sanctum for API
 - **Authorization**: Role-based access control with Laravel policies
 - **Input Validation**: Form request validation for all inputs
 - **Rate Limiting**: API rate limiting to prevent abuse
@@ -450,12 +504,9 @@ View recent orders, wishlist items, and account summary.
 
 ## Performance Considerations
 
-- **Caching**: Redis/Memcached for settings, categories, products, and currency rates
 - **Database Indexing**: Proper indexes on frequently queried columns
 - **Eager Loading**: Prevent N+1 queries with eager loading
-- **Queue Workers**: Email notifications and heavy tasks should be queued
 - **Image Optimization**: Automatic image resizing and caching
-- **CDN**: Use CDN for static assets in production
 - **Pagination**: All list endpoints are paginated
 - **Minification**: CSS and JS assets are minified
 - **OPcache**: Enable PHP OPcache in production
@@ -491,13 +542,15 @@ chmod -R 775 public/uploads
 
 ### Step 6: Database Setup
 1. Create a MySQL database via cPanel
-2. Import the database schema from `database/migrations`
-3. Run the seeders remotely or use a local migration with remote DB import
+2. Run migrations and seeders:
+```bash
+php artisan migrate --force
+php artisan db:seed --force
+```
 
 ### Step 7: Final Configuration
 1. Set up cron job for scheduler: `* * * * * php /path/to/artisan schedule:run >> /dev/null 2>&1`
-2. Configure queue worker: `php artisan queue:work --daemon`
-3. Enable SSL via Let's Encrypt in cPanel
+2. Enable SSL via Let's Encrypt in cPanel
 
 ### Hostinger-Specific Tips
 - Use PHP 8.1+ selector in cPanel
@@ -560,7 +613,6 @@ APP_ENV=local
 - **Mobile Apps**: Native iOS and Android applications
 - **Multi-Language Support**: i18n for international markets
 - **Advanced Analytics**: AI-powered sales predictions and recommendations
-- **Marketplace Insurance**: Buyer and seller protection programs
 - **Auction System**: Bidding and auction functionality
 - **Digital Products**: Downloadable products with license management
 - **Booking System**: Service-based bookings and appointments
@@ -573,10 +625,6 @@ APP_ENV=local
 ## License
 
 This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-
-## Support
-
-For support, please contact the development team or create an issue in the repository.
 
 ---
 
