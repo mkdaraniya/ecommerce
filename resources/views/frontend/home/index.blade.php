@@ -263,9 +263,9 @@
                                 @if($banner->link)
                                     <div class="card-img-overlay d-flex align-items-center">
                                         <div>
-                                            <h3 class="fw-bold text-white">{{ $banner->title }}</h3>
+                                            <h3 class="fw-bold">{{ $banner->title }}</h3>
                                             @if($banner->description)
-                                                <p class="text-white-50">{{ $banner->description }}</p>
+                                                <p class="">{{ $banner->description }}</p>
                                             @endif
                                             <a href="{{ $banner->link }}" class="btn btn-primary">{{ $banner->button_text ?? 'Shop Now' }}</a>
                                         </div>
