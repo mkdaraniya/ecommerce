@@ -226,11 +226,15 @@ Visit `http://localhost:8000` to access the application.
 
 | Role | Email | Password |
 |------|-------|----------|
-| Super Admin | admin@example.com | password |
-| Vendor | vendor@example.com | password |
-| Customer | customer@example.com | password |
-| Manager | manager@example.com | password |
-| Support Staff | support@example.com | password |
+| Super Admin | admin@example.com | Admin@123 |
+| Vendor | vendor@example.com | Vendor@123 |
+| Vendor (Fashion) | fashion@example.com | Vendor@123 |
+| Vendor (HomeStyle) | homestyle@example.com | Vendor@123 |
+| Customer | customer@example.com | Customer@123 |
+| Manager | manager@example.com | Manager@123 |
+| Support Staff | support@example.com | Support@123 |
+
+> These are seeded demo accounts (`database/seeders/UserSeeder.php`). Change them before using this project in production.
 
 ## User Roles & Permissions
 
